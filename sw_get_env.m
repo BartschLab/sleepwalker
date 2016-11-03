@@ -1,0 +1,103 @@
+function [dat,opt ]= sw_get_env(dat,opt)
+% [env ]= detect_get_env(dat,opt)
+%--------------------------------------------------------------------------
+% function calculate the envelope (~power) from a filtered signal
+% 
+% inputs:  1) structure with fields
+%             dat.csc  :   continuoulsy sampled channel data (signal)
+%             dat.ts   :   time stamps for each csc sample
+%             dat.fs   :   sampling frequency
+%             (optional)
+%             dat.info :   meta info on data
+
+%          2) structure opt with fields:
+%              opt.filterband = [ 0.5 4]; 
+              
+%              opt.smoothenv =0; 
+
+% check opt fields: antype, refs
+
+% prepare data
+warning off all 
+if isfield(opt,'pat')
+    fn0= [opt.pat opt.fn  '_' opt.detect '.mat']; 
+else
+    fn0='';
+end
+msg0=['Calculating the envelope...'] ;
+mh = waitbar(0,msg0,'name', [opt.detect ' detection 0.2 beta']);
+
+% load saved rectified data?
+if opt.load && exist(fn0,'file') ==2
+    
+    msg0=['Loading ' fn0] ;
+    waitbar(0.5,mh,msg0,'name', [opt.detect ' detection 0.2 beta']);
+    load (fn0,'dat');
+    waitbar(1,mh,'Done');
+else
+    %% downsampling and overwriting orig data to save memory 
+    waitbar(1/4,mh,msg0); drawnow;
+    
+    
+    %% zscore signal as well (for displaying only)
+    waitbar(2/4,mh,msg0); drawnow;
+    
+    % dat.csc([opt.noise.ind])=NaN;
+    [dat.z, dat.std]=zscore(dat.csc); 
+%         plot(dat.ts,dat.csc)
+%         hold on
+%         plot(dat.ts([opt.noise.ind]), dat.csc([opt.noise.ind]),'.r');
+%         hold off
+      
+    %% filter
+    waitbar(3/5,mh,msg0) ;drawnow;
+    %sw_zscore(x,dim,mask,sigma)
+    dat.f= eegfilt(dat.csc',dat.fs,opt.filterband(1),opt.filterband(2))'; %filter
+    [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f);
+
+    
+     
+    %% only for fast oscillations
+    if opt.filterband(1)> 5 
+         %  rectify
+         [dat]=sw_rectify_csc(dat,0,opt.noise,[]);
+      
+        %spline fit peaks of zscored rectified signal: dat.rz
+        [mx,ind] = findpeaks(dat.rz); 
+        dat.env=spline(dat.ts(ind),mx,dat.ts); % spline envelope
+
+        if opt.smoothenv(1)
+            dat.env=moving_average(dat.env,opt.smoothenv(2)*cFs);
+        end
+        
+         %%% or get envelope via hilbert
+         % hilbert ransform
+         % hh=abs(hilbert(cscx.z));
+        
+    else
+        % direct peak detection for slow events
+        
+        dat.env=dat.fz;
+    
+    end
+    waitbar(4/5,mh,msg0); drawnow;
+    
+    
+    if opt.save
+        save (fn0, 'dat', 'opt' );
+        waitbar(1,mh,['Saved filtered data to ' fn0 ]);
+        drawnow;
+    end
+    
+    
+end
+close(mh)
+
+
+
+
+
+
+
+end
+
