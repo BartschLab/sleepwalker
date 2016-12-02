@@ -45,6 +45,12 @@ function [rip]=sw_detect_ripple(dat,opt)
 % 0.1, Nov 2010
 % Ullrich Bartsch, University of Bristol
 %% --------------------------------------------------------------------------
+
+% changelog
+% fixed non-increasing index when combining two events into one, 12/10/16
+% added startind option,12/10/16
+% fixed noise exclusion of events, 12/10/16 
+%% --------------------------------------------------------------------------
 % check if envelope has been calculated and added as field to dat
 if ~isfield (dat, 'env')
    eval  ( [ 'help sw_detect_ripple' ]) 
@@ -72,12 +78,15 @@ end;
 
 % ignore events within noise epochs:
 if ~isempty(opt.noise)
-    isnoise=find((dat.env>opt.noiselim)); 
+    %isnoise=find((dat.env>opt.noiselim)); 
     noiseind=[opt.noise.ind];
-    hasnoise=find_intervals( [start_ind stop_ind],noiseind);
-    start_ind(hasnoise)=[]; stop_ind(hasnoise)=[];
+    
+    hasnoise1=ismember(start_ind,noiseind);
+    hasnoise2=ismember(stop_ind,noiseind);
+    
+    start_ind(hasnoise1&hasnoise2)=[]; stop_ind(hasnoise1&hasnoise2)=[];
     disp('    sleepwalker')   
-    disp(['   > removed ' num2str(lengh(find(hasnosie))) ' events within noisy epeochs!'])  
+    disp(['   > removed ' num2str(length(find(hasnoise1&hasnoise2))) ' events within noisy epeochs!'])  
     disp(' ')
 end
 if opt.verbose
@@ -87,13 +96,15 @@ if opt.verbose
     set(gcf,'color','w','position',[ 15       252         560         706])
     plot(dat.ts,dat.rz,'k')
     hold on
-    plot(dat.ts,dat.z+30,'color',[.3 .3 .3],'linewidth', 2);
+    plot(dat.ts([opt.noise.ind]),dat.z([opt.noise.ind])+40,'r.')
+    plot(dat.ts,dat.z+40,'color',[.3 .3 .3],'linewidth', 2);
     plot(dat.ts,dat.fz+20,'color',[.2 .2 .2],'linewidth', 2);
     plot(dat.ts,dat.env,'k');
     plot(dat.ts,ones(size(dat.ts))*(opt.detectlim),'r','linewidth',2)
     plot(dat.ts,ones(size(dat.ts))*(opt.startendlim),'r--','linewidth',2)
     plot(dat.ts(start_ind),dat.env(start_ind),'go');
     plot(dat.ts(stop_ind),dat.env(stop_ind),'bo');
+    set(gca,'ylim',[0 50]);
     hold off
     formatfig
     disp('##########################################################################')
@@ -108,6 +119,13 @@ end
 i=1;%threshold crossing count  
 j=1;%final event count
  
+
+if isfield(opt,'startind')
+    i=opt.startind;
+end
+if ~opt.verbose
+    mh=waitbar(0);
+end
 max_n=length(start_ind);
 tmp=zeros(size(length(start_ind),2));
 
@@ -127,13 +145,13 @@ while i<length(start_ind)-1
         hold on
         plot(dat.ts(start_ind(i):stop_ind(i)),dat.rz(start_ind(i):stop_ind(i)),'r');
         hold off
-        axis ([dat.ts(start_ind(i))-pltwin,dat.ts(stop_ind(i))+pltwin,-2 40])
+        axis ([dat.ts(start_ind(i))-pltwin,dat.ts(stop_ind(i))+pltwin,-2 50])
         pause
     end
     
-    %  event is long enough but the next event is close by
+    %  event is long enough 
     if  (rip_len>=opt.minlen) && (rip_len<=opt.maxlen)
-        if opt.verbose; disp([  '   > minlength! '] ); end
+        if opt.verbose; disp([  '   rip > min length! '] ); end
         
         tmp(j,1)=start_ind(i);
         tmp(j,2)=stop_ind(i);
@@ -176,9 +194,10 @@ while i<length(start_ind)-1
         if        ((dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) >= opt.minlen)... % is the final event long enough but not too long?
                && ((dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) <= opt.maxlen)...
            detect=1;
+             i=i+1;
         else  
             if opt.verbose && ii>0
-                fprintf ( '->  event is too long in total: len %d2.2 ' ,(dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) );
+                fprintf ( '    ->  event is too short/too long in total: len %g2.2 \n' ,(dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) );
             end
             detect=0;
             tmp(j,:)=[];
@@ -199,11 +218,13 @@ while i<length(start_ind)-1
             
             nabove= length(find(dat.env(tmp(j,1):tmp(j,2))> opt.detectlim) );
             totlen=  length( dat.env(tmp(j,1):tmp(j,2)) );
-            % disp ([ amp0 amp0*dat.fzstd])
+            if opt.verbose
+               disp ([ amp0 amp0*dat.fzstd totlen ])
+            end
             
             if  (amp0*dat.fzstd>opt.minamp) &&...
                 (amp0*dat.fzstd<opt.maxamp) &&...%(amp0<opt.noiselim) && ...                
-                (nabove/totlen) >= 0.5  %&& ...    % check if signal is at least 50% of the time above threshold
+                (nabove/totlen) >= 0.25  %&& ...    % check if signal is at least 50% of the time above threshold
                 %~any(ismember(tmp(j,:),isnoise))  % not noise
                 
                 i=i+ii+1;
@@ -211,11 +232,20 @@ while i<length(start_ind)-1
                 detect=1;
            
             else
-                if opt.verbose,disp ('   > amplitude criteria not met! '), end 
+                if opt.verbose
+                    disp ('   > amplitude criteria not met! ')
+                   disp( ['     amp : ' num2str(amp0*dat.fzstd)   '  pabove : ' num2str(nabove/totlen) ]);
+                end
+                
                 detect=0;
                 tmp(j,:)=[];
-              
-                i=i+1;
+                
+                if i>0
+                    i=i+ii+1;
+                else
+                    i=i+1;
+                end
+                      
 
             end
     end   
@@ -264,6 +294,8 @@ while i<length(start_ind)-1
         indabsmax=istart(jj)+mxk0(mmxk)-1;
         indabsmin=istart(jj)+mnk0(mmnk)-1;
         
+       
+        
         rip(jj).indabsmax=indabsmax;
         
         rip(jj).tsstart=dat.ts(istart(jj));
@@ -293,10 +325,10 @@ while i<length(start_ind)-1
             
             figure(1)
             hold on      
-            axis ([dat.ts(istart(jj))-pltwin,dat.ts(istop(jj))+pltwin,-2 40])
+            axis ([dat.ts(istart(jj))-pltwin,dat.ts(istop(jj))+pltwin,-2 50])
      
             plot(dat.ts(istart(jj):istop(jj)) , dat.rz(istart(jj):istop(jj)) ,'b');
-            plot(dat.ts(istart(jj):istop(jj)) , dat.z(istart(jj):istop(jj))+30,'b');
+            plot(dat.ts(istart(jj):istop(jj)) , dat.z(istart(jj):istop(jj))+40,'b');
             plot(dat.ts(istart(jj):istop(jj)) , dat.fz(istart(jj):istop(jj))+20,'b');
             
             plot(dat.ts(istart(jj)),dat.env(istart(jj)),'g+');
@@ -321,13 +353,13 @@ while i<length(start_ind)-1
        
     end
     if ~opt.verbose
-        %waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.'])
+%         waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.'])
         progressbar(i/(max_n+20))
     end
 end
 
 if ~opt.verbose
-%waitbar(i/max_n,mh,)
+% waitbar(i/max_n,mh)
 progressbar(1)
 disp(['Detected ' num2str(jj) ' ripples out of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
 pause(2)

@@ -53,9 +53,14 @@ switch ext
         data=load ([dn  fn ext]);
         
         %change conversion factors field names etc here:
-        dat.csc=data.values*data.scale*1e6;
-        dat.cts=data.times;
-        dat.fs=1/data.interval;
+%         dat.csc=data.values*data.scale*1e6;
+%         dat.cts=data.times;
+%         dat.fs=1/data.interval;
+%         
+        dat.csc=data.csc0';
+        dat.ts=data.cts';
+        dat.fs=data.cFs;
+        
         dat.info.fn=[dn  fn ext];
         dat.info.accessed=datestr(now);
         
@@ -68,6 +73,7 @@ switch ext
         end
         dat.info.fn=[dn  fn ext];
         dat.info.accessed=datestr(now);
+        
         
     case {'.occ4','.fro4'} %score files    
         
@@ -90,7 +96,11 @@ switch ext
 
 end
 
-     
+
+
+
+
+
 disp(['    sw_load_LFP > loaded ' dat.info.fn   '!'])
   
 

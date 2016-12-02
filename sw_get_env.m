@@ -52,7 +52,10 @@ else
     %% filter
     waitbar(3/5,mh,msg0) ;drawnow;
     %sw_zscore(x,dim,mask,sigma)
-    dat.f= eegfilt(dat.csc',dat.fs,opt.filterband(1),opt.filterband(2))'; %filter
+    dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
+
+    
+    
     [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f);
 
     

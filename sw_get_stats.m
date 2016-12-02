@@ -71,6 +71,13 @@ switch opt.detect
 end
 
 [stats.sta_s,stats.sta_t,stats.sta_E] = sta(alltsabs(ind(1:n)) ,dat.f, dat.ts,'n',[],[],twin,1);
-        
-        
-%save ([opt.pat opt.fn '_' opt.detect '_stats.mat'], 'ev' , 'opt', 'stats');
+
+%Find total time of data (- noisy bits) *Added by Julia 30.11.16
+noiseLength=0;
+for k=1:length(opt.noise)
+    noiseLength=noiseLength+length(opt.noise(k).ind);
+end
+stats.TimeinMins = num2str((length(dat.ts)-noiseLength)/dat.fs/60);
+
+%Save stats
+save ([opt.pat opt.fn '_' opt.detect ' detectlim=' num2str(opt.detectlim) '_stats.mat'], 'ev' , 'opt', 'stats');

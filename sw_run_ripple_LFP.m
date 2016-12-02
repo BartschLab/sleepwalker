@@ -2,16 +2,16 @@ function [opt, rip, stats, fh] = sw_run_ripple_LFP(varargin)
 % [rip] = sw_ripple_LFP(dat, opt)
 % top level function to perform ripple detection 
 % inputs: 
-%        1) dat -  data input which can be either
-%               a) string dat='C:/lfpdata/rec001.ncs'
-%                  or
-%               b) data structure with the following necessary fields:
-%                   dat.csc, dat.ts, dat.fs
-%
-%        2) opt -  options structure with options for detection routine, see
-%                 default values below.
+%        dat -  data input which can be either
+%               a) string with path/file.dat or
+%               b) a data structure with the following fields:
+%                   dat.csc, dat.
+%        opt - options structure with setttings for ripple analysis
 % example: [rip] = sw_run_ripple_LFP(dat, opt)
 % (c) Ullrich Bartsch, University of Bristol 2014
+
+
+
 % ubartsch(at)gmail.com
 %% --------------------------------------------------------------------------
 close all
@@ -38,7 +38,7 @@ pltwin=0.1;    % size of the plotting window in verbose mode
 locthrwin=0.1; %  local threshold window
 
 
-%% default values, copy andf paste into your own script to modify default values
+%% default values
 opt0  =     {'detect',   'ripple';    % detect ripples
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
             'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
@@ -104,8 +104,25 @@ elseif isstruct(dat)
             end
         end
     end
-  
     
+   if ~isempty(opt.ts)
+       k=dat.ts>opt.ts(1) & dat.ts<opt.ts(2) ;
+       dat.ts=dat.ts(k);
+       dat.csc=dat.csc(k);
+   end
+   
+   % check for correct orientation of data
+   s=size(dat.csc);
+   if s(1)>s(2)
+       dat.csc=dat.csc';
+   end    
+   
+   s=size(dat.ts);
+   if s(1)>s(2)
+       dat.ts=dat.ts';
+   end    
+  
+         
 end
 
 % downsample data
@@ -122,14 +139,15 @@ end
 
 %% run detection
 [rip]=sw_detect_ripple(dat,opt);
-% basic analysis & figure
 
 [stats]=sw_get_stats(dat,rip,opt);
+% basic analysis & figure
+%[fig] = sw_analyse(rip);
+
 [fh]= sw_plot_detection(dat,rip, stats,opt);
 
 
 %% stats on method?:
-%[fig] = sw_analyse(rip);
 % cohen's d and related stats from 
 % <http://journal.frontiersin.org/researchtopic/sleep-spindles-breaking-the-methodological-wall-2389> 
 end

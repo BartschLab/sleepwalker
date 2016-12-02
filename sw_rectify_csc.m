@@ -18,14 +18,10 @@ function [dat]=sw_rectify_csc(dat,av,noise,sd)
 if size(dat.csc,1)>size(dat.csc,2) 
     dat.csc=dat.csc';
 end
-
-if size(dat.f,1)>size(dat.f,2) 
-    dat.f=dat.f';
-end
 % rectify for event detection:     
 
 if isempty(sd)
-  dat.r= sqrt((dat.f).^2 ); 
+  dat.r= sqrt((dat.f).^2 )'; 
   [dat.rz,dat.rzmean, dat.rzstd]=sw_zscore(dat.r,2,noise);
 
 else

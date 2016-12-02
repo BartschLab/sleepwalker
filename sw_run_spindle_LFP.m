@@ -68,6 +68,7 @@ locthrwin=0.2; %  local threshold window
 %check options  set to standard values if not set:
 opt0  =     {'detect',   'spindle';   % detect spindles
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
+            'verbosePlus' 0;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
             'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      500;         % sampling rate to downsample to;  eg opt.reFs=100;
@@ -127,13 +128,18 @@ elseif isarray(dat)
     
 end
 
+%Added by Julia Jan '16 for seizure detection
+%start with a low pass filter data?
+
+
 % downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
 
 
 %% simple noise rejection
-noiselim=25; manualcheck=0;
-[opt.noise]=sw_simple_noise_rejection(dat,noiselim, manualcheck);
+manualcheck=0;
+% [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+[opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, manualcheck);
 
 %% filter, rectify and calculate envelope
 % insert custom function here to calc signal envelope
@@ -153,6 +159,6 @@ else
     fh=[];
 end
 
-
+savefig(fh,[opt.fn '.fig'])
 end
 
