@@ -1,4 +1,4 @@
-*.mat
+**/.mat
 *.pdf
 *.ncs
 *.zip
