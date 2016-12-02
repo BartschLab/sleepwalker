@@ -139,7 +139,7 @@ while i<length(start_ind)-1
         tmp(j,2)=stop_ind(i);
      
         % are there other events close by,  combine into one if yes
-        while  (dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) <= opt.mingap) && (i+ii+1 <= max_n)             
+        while   (i+ii+1 <= max_n)    && (dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) <= opt.mingap) 
             gap0=dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii));
             if opt.verbose
                 %disp( [ '   ' ] )
@@ -154,7 +154,7 @@ while i<length(start_ind)-1
         rip_gap=dat.ts(start_ind(i+1))-dat.ts(stop_ind(i));
    
     % event is too short but next event is close by:
-    elseif (rip_len<opt.minlen) && (rip_gap <= opt.mingap) && (i+1 <= max_n)    
+    elseif (i+1 <= max_n)  && (rip_len<opt.minlen) && (rip_gap <= opt.mingap)
         if opt.verbose ; 
             fprintf ('  >  event is below min length, but next crossing #%g < mingap:  gap %g\n',i+ii+1, rip_gap);
         end
@@ -163,7 +163,7 @@ while i<length(start_ind)-1
         tmp(j,2)=stop_ind(i);
         
         % check on all up-coming events if they are closer than min gap
-        while  (dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii)) < opt.mingap) && (i+ii+1 < max_n-2)  % more than one event close by?
+        while   (i+ii+1 < max_n-2) && (dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii)) < opt.mingap) % more than one event close by?
             gapn=dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii));
             lenn= dat.ts(stop_ind(i+ii+1))-dat.ts(start_ind(i+ii+1));
             if opt.verbose && ii>0
