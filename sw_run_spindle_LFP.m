@@ -122,7 +122,7 @@ elseif isstruct(dat)
 
 end
 
-%% start with a low pass filter data?
+%% wide bandpass
 dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
