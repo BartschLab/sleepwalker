@@ -55,7 +55,7 @@ opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'mingap',    0.5;           % min gap to seperate slow wave/delta
             'minamp',    50;          % min amplitude for slow wave/delta events in uV
             'maxamp',    1500;        % max amplitude for slow wave/delta events in uV
-            'detectlim', 2.5;         % detection limit in signal sd
+            'detectlim', 3.5;         % detection limit in signal sd
             'startendlim', 1;       % start/end limit for start/end times in signal sd
             'noiselim',   50;         % exclude all signal with sd >= noiselim  
             'clipping',  [-inf inf];  % raw uV value that indicates clipping ( = max range )

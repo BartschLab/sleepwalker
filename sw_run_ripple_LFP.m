@@ -64,8 +64,6 @@ opt0  =     {'detect',   'ripple';    % detect ripples
 
 %%  add noise limits to settings
 
-
-
                  
 for i=1:length(opt0)
     if ~(isfield(opt ,opt0{i,1}))
@@ -107,6 +105,8 @@ elseif isstruct(dat)
   
     
 end
+
+% filter pre downsampling?
 
 % downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);

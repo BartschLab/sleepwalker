@@ -111,6 +111,15 @@ j=1;%final event count
 max_n=length(start_ind);
 tmp=zeros(size(length(start_ind),2));
 
+
+
+%% keep all event_indices
+%  keep non-events 
+
+check_ind=zeros(size(start_ind));
+
+
+
 %% % lets check them out
 while i<length(start_ind)-1 
     
