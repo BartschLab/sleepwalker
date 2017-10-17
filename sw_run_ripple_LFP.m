@@ -2,16 +2,14 @@ function [opt, rip, stats, fh] = sw_run_ripple_LFP(varargin)
 % [rip] = sw_ripple_LFP(dat, opt)
 % top level function to perform ripple detection 
 % inputs: 
-%        1) dat -  data input which can be either
-%               a) string dat='C:/lfpdata/rec001.ncs'
-%                  or
-%               b) data structure with the following necessary fields:
-%                   dat.csc, dat.ts, dat.fs
-%
-%        2) opt -  options structure with options for detection routine, see
-%                 default values below.
+%        dat -  data input which can be either
+%               a) string with path/file.dat or
+%               b) a data structure with the following fields:
+%                   dat.csc, dat.
+%        opt - options structure with setttings for ripple analysis
 % example: [rip] = sw_run_ripple_LFP(dat, opt)
 % (c) Ullrich Bartsch, University of Bristol 2014
+% with contributions from Julia Heckenast
 % ubartsch(at)gmail.com
 %% --------------------------------------------------------------------------
 close all
@@ -38,24 +36,25 @@ pltwin=0.1;    % size of the plotting window in verbose mode
 locthrwin=0.1; %  local threshold window
 
 
-%% default values, copy andf paste into your own script to modify default values
+%% default values
 opt0  =     {'detect',   'ripple';    % detect ripples
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
-            'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
+            'verbosePlus',   0;       % verbose Plus = manual check on|off [0|1]; eg: opt.verbosePlus=0 #==off;
+            'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      1000;        % sampling rate to downsample to;  eg opt.reFs=500;
             'filetype',  'ncs';       % data type  eg opt.filetype='ncs';
             'filterband',[120 250];   % bandpass filter edges eg opt.filterband=[120 250];
             'plt',       1;           % generate summary figure and print pdf [0|1]
-            'localwin',  0.1;         % window to find beginning and end of event with local threshold
-            'minlen',    0.01;        % min length of ripple in sec
+            'localwin',  0.2;         % window to find beginning and end of event with local threshold
+            'minlen',    0.025;        % min length of ripple in sec
             'maxlen',    0.5;         % max length of ripple in sec
-            'mingap',    0.03;        % min gap to seperate ripples
-            'minamp',    30;          % min amplitude for ripple events in uV
+            'mingap',    0.1;         % min gap to seperate ripples
+            'minamp',    50;          % min amplitude for ripple events in uV
             'maxamp',    1000;        % max amplitude for ripple events in uV
-            'detectlim', 3;           % detection limit in signal sd
-            'startendlim', 1.5;       % start/end limit for start/end times in signal sd
-            'noiselim',   25;         % exclude all signal with sd >= noiselim  
+            'detectlim', 3.5;         % detection limit in signal sd
+            'startendlim', 1;       % start/end limit for start/end times in signal sd
+            'noiselim',   30;         % exclude signal with zscore(sig^2)>= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'lenbin', 0 : 0.005: 0.5; % bins for descriptive stats
@@ -63,7 +62,6 @@ opt0  =     {'detect',   'ripple';    % detect ripples
             'freqbin' 100:2.5:250; };        
 
 %%  add noise limits to settings
-
                  
 for i=1:length(opt0)
     if ~(isfield(opt ,opt0{i,1}))
@@ -85,9 +83,8 @@ if  ischar(dat)
 elseif isstruct(dat)
     
     % direct data input: check struct with fields csc, ts, fs
-    opt.pat = [pwd '\'];
-    opt.fn  = 'csc';
-    opt.ext = '.mat';
+  
+    
     dat.dn= [pwd '\'];
     dat.fn='csc';
     
@@ -102,13 +99,27 @@ elseif isstruct(dat)
             end
         end
     end
-  
     
+    if ~isfield(opt,'pat')
+          
+        opt.pat = [pwd '\'];
+        opt.fn  = '';
+        opt.ext = '';
+        disp ('  > using working directory to save results!' )
+    end
+    
+   if ~isempty(opt.ts)
+       k=dat.ts>opt.ts(1) & dat.ts<opt.ts(2) ;
+       dat.ts=dat.ts(k);
+       dat.csc=dat.csc(k);
+   end
+         
 end
 
-% filter pre downsampling?
+%% wide band filtering data
+dat= sw_filter_lfp (dat, opt);
 
-% downsample data
+%% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
 
 
@@ -122,15 +133,17 @@ end
 
 %% run detection
 [rip]=sw_detect_ripple(dat,opt);
-% basic analysis & figure
 
 [stats]=sw_get_stats(dat,rip,opt);
+% basic analysis & figure
+%[fig] = sw_analyse(rip);
 [fh]= sw_plot_detection(dat,rip, stats,opt);
 
 
 %% stats on method?:
-%[fig] = sw_analyse(rip);
 % cohen's d and related stats from 
 % <http://journal.frontiersin.org/researchtopic/sleep-spindles-breaking-the-methodological-wall-2389> 
+
+%close all hidden
 end
 
