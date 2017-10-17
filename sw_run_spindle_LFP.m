@@ -43,31 +43,12 @@ pltwin=0.25;    % size of the plotting window in verbose mode
 locthrwin=0.2; %  local threshold window
 
 
-% %check options  
-% optstrings={'verbose','minlen','mingap',...
-%             'maxlen', 'detectlim','startendlim', ...
-%             'load','reFs','plt','minamp',...2
-%             'filetype', 'loadSD','saveSD','extSD'};
-%         
-% defaults={ 0, 0.2 , 0.5,...   % default values
-%             3, 3.5, 1.5,...
-%             1, 500, 1, 50,...
-%             'ncs',[],[],[]}; 
-%         
-% for i=1:length(optstrings)
-%     if ~(isfield(opt ,optstrings{i}))
-%         opt.(optstrings{i}) = defaults{i};
-%         disp([ '   > field opt.' optstrings{i} ' not set! Using standard value: ' num2str(defaults{i})])
-%     end
-% end
-
-
-
 % set to default values if not set   
 % default values for options
-%check options  set to standard values if not set:
+% check options  set to standard values if not set:
 opt0  =     {'detect',   'spindle';   % detect spindles
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
+            'verbosePlus' 0;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
             'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      500;         % sampling rate to downsample to;  eg opt.reFs=100;
@@ -108,32 +89,50 @@ if  ischar(dat)
     opt.pat=[opt.pat '\'];
     [dat] = sw_load_LFP(opt) ;
     
-elseif isarray(dat)
+elseif isstruct(dat)
     
     % direct data input: check struct with fields csc, ts, fs
+    
+    dat.dn= [pwd '\'];
+    dat.fn='csc';
+    
     for i=1:length(datfields)
-        if ~isfield(dat,datfields{i})
+        if ~isfield(dat,(datfields{i}))
             error( [ '  > dat is missing field ' datfields{i} ])
         else
-            if isempty(dat.datfields{i})
+            if isempty(dat.(datfields{i}))
                 error( ['  > dat.' datfields{i} ' is empty!' ])
             end
         end
     end
-    opt.pat = [pwd '\'];
-    opt.fn  = '';
-    opt.ext = '';
-    disp ('  > using working directory to save results!' )
     
+    if ~isfield(opt,'pat')
+          
+        opt.pat = [pwd '\'];
+        opt.fn  = '';
+        opt.ext = '';
+        disp ('  > using working directory to save results!' )
+    end
+    
+    if ~isempty(opt.ts)
+       k=dat.ts>opt.ts(1) & dat.ts<opt.ts(2) ;
+       dat.ts=dat.ts(k);
+       dat.csc=dat.csc(k);
+    end   
+
 end
 
-% downsample data
+%% start with a low pass filter data?
+dat= sw_filter_lfp (dat, opt);
+
+%% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
 
 
 %% simple noise rejection
-noiselim=25; manualcheck=0;
-[opt.noise]=sw_simple_noise_rejection(dat,noiselim, manualcheck);
+manualnoisecheck=0;
+% [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+[opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck);
 
 %% filter, rectify and calculate envelope
 % insert custom function here to calc signal envelope
@@ -153,6 +152,6 @@ else
     fh=[];
 end
 
-
+savefig(fh,[opt.fn '.fig'])
 end
 
