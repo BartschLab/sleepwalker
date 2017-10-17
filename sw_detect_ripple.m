@@ -38,12 +38,20 @@ function [rip]=sw_detect_ripple(dat,opt)
 %   - opt: structure array with custom options:
 %             see sw_run_ripple.m for default values 
 % 
+%
+% 0.21, Oct 2017,  added manual scoring of events, thanks to Julia Heckenast
 % 0.2, Apr 2015 beta release
-%      - added extended amplitude criterium: signal hast to be above
-%        threshold for at least 50% of the event time
+%      - added extended amplitude criterium: signal has to be above
+%        threshold for at least 25% of the event time
 %     
 % 0.1, Nov 2010
 % Ullrich Bartsch, University of Bristol
+%% --------------------------------------------------------------------------
+
+% changelog
+% fixed non-increasing index when combining two events into one, 12/10/16
+% added startind option,12/10/16
+% fixed noise exclusion of events, 12/10/16 
 %% --------------------------------------------------------------------------
 % check if envelope has been calculated and added as field to dat
 if ~isfield (dat, 'env')
@@ -54,7 +62,7 @@ end
 % ripple detection
 pltwin=0.1;
 sethrwin=floor(opt.localwin*dat.fs); 
-
+perc_above_thr=25;
 
 %% create a noise mask from very high sd epochs in raw data
 
@@ -72,87 +80,105 @@ end;
 
 % ignore events within noise epochs:
 if ~isempty(opt.noise)
-    isnoise=find((dat.env>opt.noiselim)); 
+    %isnoise=find((dat.env>opt.noiselim)); 
     noiseind=[opt.noise.ind];
-    hasnoise=find_intervals( [start_ind stop_ind],noiseind);
-    start_ind(hasnoise)=[]; stop_ind(hasnoise)=[];
+    
+    hasnoise1=ismember(start_ind,noiseind);
+    hasnoise2=ismember(stop_ind,noiseind);
+    
+    start_ind(hasnoise1&hasnoise2)=[]; stop_ind(hasnoise1&hasnoise2)=[];
     disp('    sleepwalker')   
-    disp(['   > removed ' num2str(lengh(find(hasnosie))) ' events within noisy epeochs!'])  
+    disp(['   > removed ' num2str(length(find(hasnoise1&hasnoise2))) ' events within noisy epeochs!'])  
     disp(' ')
 end
-if opt.verbose
+
+if opt.verbose || opt.verbosePlus
 %    close (mh)
-    figure(1)
-    clf
-    set(gcf,'color','w','position',[ 15       252         560         706])
+    figure(1);
+   % set(0,'CurrentFigure',1)
+    clf;
+    set(gcf,'color','w','position',[ 15   473   718   485])
     plot(dat.ts,dat.rz,'k')
     hold on
-    plot(dat.ts,dat.z+30,'color',[.3 .3 .3],'linewidth', 2);
-    plot(dat.ts,dat.fz+20,'color',[.2 .2 .2],'linewidth', 2);
+    plot(dat.ts([opt.noise.ind]),dat.z([opt.noise.ind])+40,'.', 'color',[.8 .8 .8]) % edited  by Julia
+    plot(dat.ts,dat.z+40,'color',[.3 .3 .3],'linewidth', 2);
+    plot(dat.ts,dat.fz+30,'color',[.2 .2 .2],'linewidth', 2);
     plot(dat.ts,dat.env,'k');
     plot(dat.ts,ones(size(dat.ts))*(opt.detectlim),'r','linewidth',2)
     plot(dat.ts,ones(size(dat.ts))*(opt.startendlim),'r--','linewidth',2)
     plot(dat.ts(start_ind),dat.env(start_ind),'go');
     plot(dat.ts(stop_ind),dat.env(stop_ind),'bo');
+    set(gca,'ylim',[0 50]);
     hold off
     formatfig
-    disp('##########################################################################')
-    disp('                   Ripple detection: Verbose mode!'  )
-    disp('##########################################################################')
-    disp(' ')
-    disp('                    Hit any key to step through!')
-    disp(' ')
+    if opt.verbose
+      
+        
+        disp('##########################################################################')
+        disp('                   Ripple detection: Verbose mode!'  )
+        disp('##########################################################################')
+        disp(' ')
+        disp('                    Hit any key to step through!')
+        disp(' ')
+    end
 end
 
 
 i=1;%threshold crossing count  
 j=1;%final event count
  
+
+if isfield(opt,'startind')
+    i=opt.startind;
+end
+
+if ~opt.verbose || opt.verbosePlus
+    %mh=waitbar(0);
+end
 max_n=length(start_ind);
 tmp=zeros(size(length(start_ind),2));
-
-
-
-%% keep all event_indices
-%  keep non-events 
-
-check_ind=zeros(size(start_ind));
-
-
 
 %% % lets check them out
 while i<length(start_ind)-1 
     
-    ii=0;% check future event count
+    ii=0;% future event check count
     detect=0; %flag
-    %calc some tmp measures 
+    
+    %calc some tmp features
     rip_len=dat.ts(stop_ind(i))-dat.ts(start_ind(i));
     rip_gap=dat.ts(start_ind(i+1))-dat.ts(stop_ind(i));
 
     
-    if opt.verbose % disp some info on timing 
+    if (opt.verbose || opt.verbosePlus) % disp some info on timing 
         fprintf ('  >  threshold crossing #%g:   ts %g, length %g, gap %g\n',i, dat.ts(start_ind(i)), rip_len, rip_gap);
         %disp (['crossing ' num2str([ i  start_ind(i) stop_ind(i) rip_len rip_gap    ] ) ]);
         hold on
+        set(0,'CurrentFigure',1)
         plot(dat.ts(start_ind(i):stop_ind(i)),dat.rz(start_ind(i):stop_ind(i)),'r');
         hold off
-        axis ([dat.ts(start_ind(i))-pltwin,dat.ts(stop_ind(i))+pltwin,-2 40])
-        pause
+        axis ([dat.ts(start_ind(i))-pltwin,dat.ts(stop_ind(i))+pltwin,-2 50])
+        %pause
     end
     
-    %  event is long enough but the next event is close by
+    %% start selecting events based on their duration (length in time)
+    
+    %  event is within length criteria
     if  (rip_len>=opt.minlen) && (rip_len<=opt.maxlen)
-        if opt.verbose; disp([  '   > minlength! '] ); end
+        
+        if opt.verbose ||opt.verbosePlus
+            disp([  '   rip > min length! '] );
+        end
         
         tmp(j,1)=start_ind(i);
         tmp(j,2)=stop_ind(i);
-     
-        % are there other events close by,  combine into one if yes
-        while   (i+ii+1 <= max_n)    && (dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) <= opt.mingap) 
+        %rip_gap=dat.ts(start_ind(i+1))-dat.ts(stop_ind(i));
+        
+        % are there other events close by?  combine into one if yes       
+        while  (dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) <= opt.mingap) && (i+ii+1 <= max_n)             
             gap0=dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii));
-            if opt.verbose
+            if (opt.verbose || opt.verbosePlus) && ii>0
                 %disp( [ '   ' ] )
-                fprintf ('  >  next crossing #%g < mingap:  gap %g\n',i+ii+1, gap0);
+                fprintf ('  > within duration but next crossing #%g < mingap:  gap %g\n',i+ii+1, gap0);
             end
             tmp(j,2)=stop_ind(i+ii+1); % replace stop_ind with current ind
             ii=ii+1;                   % check the next one
@@ -160,23 +186,24 @@ while i<length(start_ind)-1
         
         
         detect=1;
-        rip_gap=dat.ts(start_ind(i+1))-dat.ts(stop_ind(i));
+        
    
     % event is too short but next event is close by:
-    elseif (i+1 <= max_n)  && (rip_len<opt.minlen) && (rip_gap <= opt.mingap)
-        if opt.verbose ; 
-            fprintf ('  >  event is below min length, but next crossing #%g < mingap:  gap %g\n',i+ii+1, rip_gap);
+    elseif (rip_len<opt.minlen) && (rip_gap <= opt.mingap) && (i+1 <= max_n)    
+        
+        if opt.verbose ||opt.verbosePlus 
+            fprintf ('  >  event #%g is below min length, but next crossing #%g < mingap:  gap %g\n',i, i+ii+1, rip_gap);
         end
         
         tmp(j,1)=start_ind(i);
         tmp(j,2)=stop_ind(i);
-        
-        % check on all up-coming events if they are closer than min gap
-        while   (i+ii+1 < max_n-2) && (dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii)) < opt.mingap) % more than one event close by?
+           
+        % are there other events close by?  combine into one if yes   
+        while  (dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii)) < opt.mingap) && (i+ii+1 < max_n-2)  % more than one event close by?
             gapn=dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii));
             lenn= dat.ts(stop_ind(i+ii+1))-dat.ts(start_ind(i+ii+1));
-            if opt.verbose && ii>0
-                fprintf ('   ''->  next crossing #%g < mingap:  gap %g,  length %g \n',i+ii+1, gapn,lenn);
+            if (opt.verbose || opt.verbosePlus) && ii>0
+                fprintf ('     >>  next crossing #%g < mingap:  gap %g,  length %g \n',i+ii+1, gapn,lenn);
             end          
             tmp(j,2)=stop_ind(i+ii+1);
             ii=ii+1;
@@ -184,23 +211,28 @@ while i<length(start_ind)-1
     
         if        ((dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) >= opt.minlen)... % is the final event long enough but not too long?
                && ((dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) <= opt.maxlen)...
-           detect=1;
+             detect=1;
+             i=i+1;
         else  
-            if opt.verbose && ii>0
-                fprintf ( '->  event is too long in total: len %d2.2 ' ,(dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) );
+            if (opt.verbose || opt.verbosePlus) 
+                fprintf ( '     >>  combined event is too short/long in total: len %g2.2 \n' ,(dat.ts(tmp(j,2)) - dat.ts(tmp(j,1))) );
             end
             detect=0;
             tmp(j,:)=[];
             i=i+1;
         end
        
-    else
+    else 
+         if (opt.verbose || opt.verbosePlus) 
+             fprintf ( '     >>  event is too short/long : len %g2.2 \n' ,rip_len );
+         end
+         detect=0;
          i=i+1;
     end
     
-%% check event amplitude
+%% check final properties
     if detect
-
+         
           %compute simple max min amplitude
             [mx0,mxk0]=max( dat.fz(tmp(j,1):tmp(j,2)) );
             [mn0,mnk0]=min( dat.fz(tmp(j,1):tmp(j,2)) );
@@ -208,31 +240,59 @@ while i<length(start_ind)-1
             
             nabove= length(find(dat.env(tmp(j,1):tmp(j,2))> opt.detectlim) );
             totlen=  length( dat.env(tmp(j,1):tmp(j,2)) );
-            % disp ([ amp0 amp0*dat.fzstd])
+       
             
             if  (amp0*dat.fzstd>opt.minamp) &&...
-                (amp0*dat.fzstd<opt.maxamp) &&...%(amp0<opt.noiselim) && ...                
-                (nabove/totlen) >= 0.5  %&& ...    % check if signal is at least 50% of the time above threshold
-                %~any(ismember(tmp(j,:),isnoise))  % not noise
+                (amp0*dat.fzstd<opt.maxamp) &&...            %(amp0<opt.noiselim) && ...                
+                (nabove/totlen)*100 >= perc_above_thr  && ...    % check if signal is at least 50% of the time above threshold
+                totlen/dat.fs <  opt.maxlen && ...
+                totlen/dat.fs >  opt.minlen      
+                                                                %~any(ismember(tmp(j,:),isnoise))  % not noise
                 
                 i=i+ii+1;
                 j=j+1;
+                
                 detect=1;
            
             else
-                if opt.verbose,disp ('   > amplitude criteria not met! '), end 
+                if (opt.verbose || opt.verbosePlus)
+                    
+                   disp ('   > some final criteria not met! ')
+                   disp( ['     amp : ' num2str(amp0*dat.fzstd)   '  perc above : ' num2str(nabove/totlen) '     len: ' num2str(totlen/dat.fs)  ]);
+                   
+                end
+                
                 detect=0;
                 tmp(j,:)=[];
-              
-                i=i+1;
+                
+                if i>0
+                    i=i+ii+1;
+                else
+                    i=i+1;
+                end
+                      
 
-            end
+            end  
+            
+%             if (opt.verbose || opt.verbosePlus)
+%                disp (['   > z amp='  num2str(amp0)  '  abs amp=' num2str(amp0*dat.fzstd) ])
+%                disp (['   > total length='  num2str( totlen/dat.fs) '   percentage above threshold = ' num2str((nabove/totlen)*100) ])
+%             end
     end   
  
 
         
     %% we like what we got, make it so 
     if detect
+        
+         if (opt.verbose || opt.verbosePlus)
+               disp(' ');
+               disp (['   > checking candidate event properties #'  num2str(i-1)])
+               disp (['   > z amp='  num2str(amp0)  '  abs amp=' num2str(amp0*dat.fzstd) ])
+               disp (['   > total length='  num2str( totlen/dat.fs) '   percentage above threshold = ' num2str((nabove/totlen)*100) ])
+          end
+       
+        
         % use local threshold for final start and end times
         %  
         jj=j-1;% look at the current detection    
@@ -273,7 +333,10 @@ while i<length(start_ind)-1
         indabsmax=istart(jj)+mxk0(mmxk)-1;
         indabsmin=istart(jj)+mnk0(mmnk)-1;
         
+        rip(jj).indall=istart(jj):istop(jj);
         rip(jj).indabsmax=indabsmax;
+        rip(jj).indabsmin=indabsmin;
+     
         
         rip(jj).tsstart=dat.ts(istart(jj));
         rip(jj).tsstop=dat.ts(istop(jj));
@@ -284,9 +347,7 @@ while i<length(start_ind)-1
         rip(jj).tsallmax=dat.ts(indallmax);
         rip(jj).tsallmin=dat.ts(indallmin);
         
-        amp1=abs(dat.f(indabsmax)) + abs(dat.f(indabsmin));
-        %compare values!
-       
+       % amp1=abs(dat.f(indabsmax)) + abs(dat.f(indabsmin));
         
         rip(jj).amplitude=amp0*dat.fzstd; %
         rip(jj).length=dat.ts(istop(jj))-dat.ts(istart(jj));       
@@ -296,49 +357,145 @@ while i<length(start_ind)-1
         %rip(jj).instfreq=(dat.instf(rip(jj).indstart : rip(jj).indstop));
 
 
-        if opt.verbose==1 
+        if (opt.verbose || opt.verbosePlus)
             
-            disp([amp0*dat.fzstd amp1])
+            %disp([amp0*dat.fzstd amp1])
             
-            figure(1)
+            %figure(1);
+            set(0,'CurrentFigure',1)
             hold on      
-            axis ([dat.ts(istart(jj))-pltwin,dat.ts(istop(jj))+pltwin,-2 40])
+            
+            text(dat.ts(istop(jj)), 49, ['#' num2str(i-1)] );
+            text(dat.ts(istop(jj)), 47, ['#' num2str(jj)],'color',[.2 .6 .2] );
+            axis ([dat.ts(istart(jj))-pltwin,dat.ts(istop(jj))+pltwin,-2 50])
      
             plot(dat.ts(istart(jj):istop(jj)) , dat.rz(istart(jj):istop(jj)) ,'b');
-            plot(dat.ts(istart(jj):istop(jj)) , dat.z(istart(jj):istop(jj))+30,'b');
-            plot(dat.ts(istart(jj):istop(jj)) , dat.fz(istart(jj):istop(jj))+20,'b');
+            plot(dat.ts(istart(jj):istop(jj)) , dat.z(istart(jj):istop(jj))+40,'b');
+            plot(dat.ts(istart(jj):istop(jj)) , dat.fz(istart(jj):istop(jj))+30,'b');
             
             plot(dat.ts(istart(jj)),dat.env(istart(jj)),'g+');
             plot(dat.ts(istop(jj)),dat.env(istop(jj)),'b+');
 
-            plot(dat.ts(indallmax),dat.fz(indallmax)+20,'yO');
-            plot(dat.ts(indallmin),dat.fz(indallmin)+20,'mO');
+            plot(dat.ts(indallmax),dat.fz(indallmax)+30,'yO');
+            plot(dat.ts(indallmin),dat.fz(indallmin)+30,'mO');
 
-            plot(dat.ts(indabsmax),dat.fz(indabsmax)+20,'r>');
-            plot(dat.ts(indabsmin),dat.fz(indabsmin)+20,'b<');
+            plot(dat.ts(indabsmax),dat.fz(indabsmax)+30,'r>');
+            plot(dat.ts(indabsmin),dat.fz(indabsmin)+30,'b<');
             
             hold off
-            disp('---')
-            fprintf ('   > final ripple event #%g: amp %g, len %g, freq %g \n',jj,  rip(jj).amplitude , rip(jj).length, rip(jj).freq);
-            %disp(['final ' num2str([ jj tmp2(jj,:)]) ] ) 
-            disp('---') 
+            drawnow
 
-           
-            pause
+            if opt.verbose
+                disp('---')
+                fprintf ('   > final ripple event #%g: amp %g, len %g, freq %g \n',jj,  rip(jj).amplitude , rip(jj).length, rip(jj).freq);
+                %disp(['final ' num2str([ jj tmp2(jj,:)]) ] ) 
+                disp('---') 
+                pause
+            end
 
         end
-       
+        
+        
+       % final manual check on detected events only 
+        if opt.verbosePlus; %verbosePlus = 1
+            str='0';
+            
+            while strcmp(str, '0')
+                disp('   > Manual event check:') 
+                prompt = '   > Select event type: seizure = s. ripple = r. noise = n. other = o. ';
+                str = input(prompt,'s');
+               
+                %If user presses enter without entering a character,
+                %str will be empty, causing the while loop to fail. So if
+                %str is empty, put a dummy character to make the code
+                %through the loop again
+                if(isempty(str) || length(str)>=2)
+                    str='0';
+                end
+
+                switch str
+                    case 's';
+                        man(jj).seizure = 1;
+                        man(jj).ripple = 0;
+                        man(jj).noise= 0;
+                        man(jj).other = 0;                      
+                        disp('    >> seizure')
+                    case 'r'
+                        man(jj).seizure = 0;
+                        man(jj).ripple = 1;
+                        man(jj).noise= 0;
+                        man(jj).other = 0;
+                        disp('    >> ripple')
+                    case 'n'
+                        man(jj).seizure = 0;
+                        man(jj).ripple = 0;
+                        man(jj).noise= 1;
+                        man(jj).other = 0;
+                        disp('    >> noise')
+                    case 'o'
+                        man(jj).seizure = 0;
+                        man(jj).ripple = 0;
+                        man(jj).noise= 0;
+                        man(jj).other=1;
+                        disp('    >> other')
+                    otherwise
+                        fprintf('   > Invalid answer! Score again...\n');
+                        str='0';
+                        
+                     
+                end
+               pause(0.5)
+               %pause
+            end
+            %man.start=man.start+1;
+            man(jj).tsstart=dat.ts(istart(jj));
+            man(jj).tsstop=dat.ts(istop(jj));
+            man(jj).tsabsmax=dat.ts(indabsmax);
+            man(jj).tsabsmin=dat.ts(indabsmin);
+            man(jj).indabsmax=indabsmax;
+            man(jj).indabsmin=indabsmin;
+            man(jj).tsallmax=dat.ts(indallmax);
+            man(jj).tsallmin=dat.ts(indallmin);
+            man(jj).amplitude=abs (dat.f(indabsmax))+ abs( dat.f(indabsmin));
+            man(jj).length=dat.ts(istop(jj))-dat.ts(istart(jj));
+            man(jj).freq=1/mean(diff(dat.ts(indallmax)));
+            
+            disp(' ');
+
+            %save('manions.mat','man');
+            %jj=jj+1;
+        end
+        
+    %%check if event overlpas with previous event    
+%     if    rip(jj).tsstart <= rip(jj-1).tsstop 
+%         rip(jj-1)=rip(jj);
+%         rip(jj)=[];
+%     end
+    
+    
     end
-    if ~opt.verbose
-        %waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.'])
+    if ~(opt.verbose || opt.verbosePlus)
+%         waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.'])
         progressbar(i/(max_n+20))
     end
 end
 
-if ~opt.verbose
-%waitbar(i/max_n,mh,)
+if ~(opt.verbose || opt.verbosePlus)
+    
+    if ~exist('jj', 'var')
+        jj=0;
+        rip=[];
+        disp(['No ripples detected ! Check settings and or data!'])
+    else
+        disp(['Detected ' num2str(jj) ' ripples out of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
+        if opt.verbosePlus
+            rip0.man=man;
+            rip0.auto=rip;
+        end
+    end
+% waitbar(i/max_n,mh)
 progressbar(1)
-disp(['Detected ' num2str(jj) ' ripples out of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
+
 pause(2)
 %close (mh)
 end     
