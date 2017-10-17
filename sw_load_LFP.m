@@ -42,9 +42,9 @@ function [dat] = sw_load_LFP (opt)
 % elseif isstruct(dn)
 %      dn=[opt.pat]; opt=dn.fn; ext=opt.ext;
 % end
-
-dn=opt.pat; fn=opt.fn; ext=opt.ext;
-
+% 
+% dn=opt.pat; fn=opt.fn; ext=opt.ext;
+% 
 
 switch ext 
     
@@ -53,9 +53,14 @@ switch ext
         data=load ([dn  fn ext]);
         
         %change conversion factors field names etc here:
-        dat.csc=data.values*data.scale*1e6;
-        dat.cts=data.times;
-        dat.fs=1/data.interval;
+%         dat.csc=data.values*data.scale*1e6;
+%         dat.cts=data.times;
+%         dat.fs=1/data.interval;
+%         
+        dat.csc=data.csc0';
+        dat.ts=data.cts';
+        dat.fs=data.cFs;
+        
         dat.info.fn=[dn  fn ext];
         dat.info.accessed=datestr(now);
         
@@ -69,6 +74,7 @@ switch ext
         dat.info.fn=[dn  fn ext];
         dat.info.accessed=datestr(now);
         
+        
     case {'.occ4','.fro4'} %score files    
         
         % load datasets
@@ -77,11 +83,13 @@ switch ext
         dat.info.accessed=datestr(now);
         
         
-%%     add custom load functions here
+%%     add custom load functions here, examples:
 %             case 'abf'    
-%                 [d,dat.csc]=abfload([file.pat file.fn file.ext]);
-%                 dat.fs=round(1/dat.csc*1e6);
-%                 dat.ts=0:dat.csc:(length(d)*dat.csc)-1;
+%                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
+%                 [d,si]=abfload([file.pat file.fn file.ext]);
+%                 dat.csc=d;
+%                 dat.fs=round(1/si*1e6);
+%                 dat.ts=0:si:(length(d)*si)-1;
 %
 %             case 'abf2'
 %                 [dat.csc,dat.ts,dat.fs] = axon_get_cont_data([file.pat file.fn file.ext]);
@@ -90,7 +98,18 @@ switch ext
 
 end
 
-     
+%% check for correct orientation of data: we want row vectors
+s=size(dat.csc);
+if s(1)>s(2)
+   dat.csc=dat.csc';
+end    
+
+s=size(dat.ts);
+if s(1)>s(2)
+   dat.ts=dat.ts';
+end
+
+
 disp(['    sw_load_LFP > loaded ' dat.info.fn   '!'])
   
 
