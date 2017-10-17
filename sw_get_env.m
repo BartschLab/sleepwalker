@@ -24,6 +24,7 @@ if isfield(opt,'pat')
 else
     fn0='';
 end
+
 msg0=['Calculating the envelope...'] ;
 mh = waitbar(0,msg0,'name', [opt.detect ' detection 0.2 beta']);
 
@@ -35,11 +36,8 @@ if opt.load && exist(fn0,'file') ==2
     load (fn0,'dat');
     waitbar(1,mh,'Done');
 else
-    %% downsampling and overwriting orig data to save memory 
-    waitbar(1/4,mh,msg0); drawnow;
     
-    
-    %% zscore signal as well (for displaying only)
+    %% zscore signal for displaying only
     waitbar(2/4,mh,msg0); drawnow;
     
     % dat.csc([opt.noise.ind])=NaN;
@@ -50,9 +48,9 @@ else
 %         hold off
       
     %% filter
-    waitbar(3/5,mh,msg0) ;drawnow;
+    waitbar(3/4,mh,msg0) ;drawnow;
     %sw_zscore(x,dim,mask,sigma)
-    dat.f= eegfilt(dat.csc',dat.fs,opt.filterband(1),opt.filterband(2))'; %filter
+    dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
     [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f);
 
     
@@ -80,7 +78,7 @@ else
         dat.env=dat.fz;
     
     end
-    waitbar(4/5,mh,msg0); drawnow;
+    waitbar(4/4,mh,msg0); drawnow;
     
     
     if opt.save
@@ -91,9 +89,9 @@ else
     
     
 end
+
+
 close(mh)
-
-
 
 
 
