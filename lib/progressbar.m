@@ -1,4 +1,4 @@
-function progressbar(fractiondone, position)
+function progressbar(fractiondone, img, position)
 % Description:
 %   progressbar(fractiondone,position) provides an indication of the progress of
 % some task using graphics and text. Calling progressbar repeatedly will update
@@ -87,9 +87,11 @@ persistent progfig progpatch starttime lastupdate
 if nargin < 1
     fractiondone = 0;
 end
-if nargin < 2
+
+if nargin < 3 
     position = 0;
 end
+
 
 try
     % Access progfig to see if it exists ('try' will fail if it doesn't)
@@ -160,9 +162,11 @@ if isempty(progfig)
     end
     
     % Initialize progress bar 
-    img=1;
-    if img
-        R=imread('D:\ulli\matlab\jolato\other\guipics\ripple.jpg');
+    switch img
+        case 1
+            R=imread('etc\ripple.jpg');
+        case 2
+             R=imread('etc\spindle.jpg');
     end
         
     progfig = figure(...

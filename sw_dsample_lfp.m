@@ -4,11 +4,10 @@ function [re_csc,re_cts,reFs2]=sw_dsample_lfp(csc,cts,cFs,reFs)
 % Example [re_csc,re_cts,reFs]=resample_eeg(csc,cts,cFs,reFs)
 % inputs: csc = csc samples vector as loaded with load_eeg
 %         cts = originals timestamps vector
-%         cFs = origianl sampling frequency
+%         cFs = original sampling frequency
 %         reFs = desired sampling frequency (> 1 Hz!)
 
 m=0;
-
 
 if reFs>=cFs
     reFs2=cFs;
@@ -30,7 +29,7 @@ else
     re_csc=downsample(csc,n);
 
     if m
-        % matrix! switch back
+        % matrix, switch back
         re_csc=re_csc';
     end
     

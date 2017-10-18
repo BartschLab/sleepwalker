@@ -2,14 +2,20 @@ function [noise]=sw_simple_noise_rejection(varargin)
 % %sleepwalker help---------------------------------------------------------
 %  [noise]=sw_simple_noise_rejection(dat, nthreshold, view)
 %  sleepwalker simple noise rejection
-%  inputs: 
+%  detct extreme value sbased on squared - zscored signal
+%  inputs: dat = data structure
+%           nthreshold = noise threshold (as squared
+%           view = flag for reviewing detected noise manually [0/1]
 %
 %  outputs:
 %
-%  (c) Ullrich Bartsch, University of Bristol 2014
-%  ubartsch(at)gmail.com
+%(c) Ullrich Bartsch, University of Bristol 2014
+% ubartsch(at)gmail.com
+% changelog
+% added windows around putative noise events 12/10/16, UB
+
 % %------------------------------------------------------------------------
-win=0.1;
+
  fprintf('\n   sleepwalker noise rejection \n')
 
 if nargin<1
@@ -17,21 +23,30 @@ if nargin<1
    error ( '\n   sleepwalker error  \n   Check the .m-file header for help!' )
    
 elseif nargin==1
-    dat=varargin{1};% data structure 
-    nthreshold=25;  % noise theshold in SD of broadband signal
-    view=0;         % no manual review
-    fprintf('    > using standard values: threshold = %d,  no manual review. \n', nthreshold) 
+    dat=varargin{1};% data structure provided
+    win=0.25;
+    nthreshold=25;  % set noise theshold in SD of squared broadband signal
+    view=0;         % set no manual review
+    fprintf('    > using standard values: threshold = %g,  no manual review. \n', nthreshold) 
 elseif nargin==2
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
-    fprintf('    > using custom value: threshold = %d,  no manual review. \n', nthreshold) 
-    view=0;         % no manual review
+    fprintf('    > using custom value: threshold = %g,  no manual review. \n', nthreshold) 
+    view=0;         % set no manual review
+    win=0.25;
 elseif nargin==3
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
     view=varargin{3}; 
-    fprintf('    > using custom value: threshold= %d,  manual review=  %d \n', nthreshold, view) 
-   
+    win=0.25;
+    fprintf('    > using custom value: threshold= %g,  manual review=  %d \n', nthreshold, view) 
+elseif nargin==4
+    dat=varargin{1}; % data structure
+    nthreshold=varargin{2}; % threshold provided
+    view=varargin{3}; 
+    win=varargin{4};
+    fprintf('    > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, view, win) 
+
 else
     eval  ( [ 'help run_ripple_LFP' ])
     error ( '   sleepwalker error: too many arguments for run_ripple_LFP! \n   Check the .m-file header for help!')
@@ -39,11 +54,42 @@ else
 end
 
 %% zscore the broadband signal and create logical mask to exclude high SD data points
-zcsc=zscore(dat.csc);
+zcsc=zscore((dat.csc).^2);
 noise0=(zcsc>nthreshold);
-nstarti = find(zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
-nstopi = find(zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold  );
 
+nstarti = find (zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
+nstopi = find  (zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold );
+
+nswin=round(win*dat.fs);
+
+%%
+for i=1:length(nstarti)
+    tmp1 = nstarti(i) -round(win*dat.fs);
+    if tmp1<1; tmp1=1; end;
+    nstart2(i)=tmp1;
+    
+    tmp2=nstopi(i);
+    tmp2=tmp2+round(dat.fs*win);
+    if tmp2>length(dat.csc);
+        tmp2=length(dat.csc);
+    end;
+    nstop2(i)=tmp2;
+end
+%%
+dns=diff(nstart2);
+kdns=find(dns<nswin);
+nstart2(kdns+1)=[];
+
+dns=diff(nstop2);
+kdns=find(dns<nswin);
+nstop2(kdns+1)=[];
+
+
+%figure(2)
+%plot(dat.ts,zcsc,'k')
+%plot(dat.ts,dat.csc)
+    
+%%
 if any(noise0)
 
     %% review noise manually
@@ -52,62 +98,78 @@ if any(noise0)
         % manual review of detected noise
         
 
-        figure(1)
-        plot(dat.ts,dat.csc,'k')
+        figure(2)
+        clf;
+        set(gcf,'position',[ 100        600         523         283], 'name', 'Simple noise rejection')
+        plot(dat.ts,zcsc,'k')
+        
         hold on
-        plot(dat.ts(noise0),dat.csc(noise0),'b.')
-        plot(dat.ts(nstarti),dat.csc(nstarti),'go')
-        plot(dat.ts(nstopi),dat.csc(nstopi),'ro')
+        plot(dat.ts(noise0),zcsc(noise0),'b.')
+        plot(dat.ts(nstart2),zcsc(nstart2),'go')
+        plot(dat.ts(nstop2),zcsc(nstop2),'ro')
         hold off
         formatfig
         title('Press any key to view detected noise epochs!')
-        for j=1:length(nstarti)
+        for j=1:length(nstart2)
 
-            set(gca,'xlim', [dat.ts(nstopi(j))-win dat.ts(nstopi(j))+win])
+            set(gca,'xlim', [dat.ts(nstart2(j))-win*2 dat.ts(nstop2(j))+win*2])
             resp{j} = input ( '    > include selection as noise [y/n] > ','s');
 
         end    
         %% remove unwanted noise epochs
         k=strcmpi(resp,'n');
-        nstarti(k)=[];nstopi(k)=[];
-        close(figure(1));
-end   
+        nstart2(k)=[];nstop2(k)=[];
+        %close(figure(2));
+    end   
     
-if ~isempty(nstarti)    
+   
+if ~isempty(nstart2)    
         %% generate final noise struct
-        for j=1:length(nstarti)
-            noise(j).ind=nstarti(j):nstopi(j);
-            noise(j).startind=nstarti(j);
-            noise(j).stoptind=nstopi(j);
-            noise(j).ts_start=dat.ts(nstarti(j));
-            noise(j).ts_stop=dat.ts(nstopi(j));   
+        %% clear up redundant noise epochs
+        for i=1:length(nstart2)
+            
+            
+        
+        end
+        
+        
+        for j=1:length(nstart2)
+            noise(j).ind=nstart2(j):nstop2(j);
+            noise(j).startind=nstart2(j);
+            noise(j).stoptind=nstop2(j);
+            noise(j).ts_start=dat.ts(nstart2(j));
+            noise(j).ts_stop=dat.ts(nstop2(j));   
         end
 
 
         fprintf('    > %d noise episodes included \n',  length(noise) )
-        figure(1)
+        figure(2)
+        set(gcf,'position',[19         734        1100         253], 'name', 'Simple noise rejection')
         plot(dat.ts,dat.csc,'k')
         hold on
+        noiseindall=[noise.ind];
+        
         plot(dat.ts(noise0),dat.csc(noise0),'b.')
-        plot(dat.ts(nstarti),dat.csc(nstarti),'go')
-        plot(dat.ts(nstopi),dat.csc(nstopi),'ro')
+        plot(dat.ts(noiseindall),dat.csc(noiseindall),'b+')
+        plot(dat.ts(nstart2),dat.csc(nstart2),'go')
+        plot(dat.ts(nstop2),dat.csc(nstop2),'ro')
         hold off
         formatfig
         
-        for j=1:length(nstarti)
-            title([ ' noise epoch #' num2str(j)] )
-            set(gca,'xlim', [dat.ts(nstopi(j))-win dat.ts(nstopi(j))+win])
-            %resp{j} = input ( '    > include selection as noise [y/n] > ','s');
-            pause(1)
-
-        end    
-        close(figure(1));
+%         for j=1:length(nstarti)
+%             title([ ' noise epoch #' num2str(j)] )
+%             set(gca,'xlim', [dat.ts(nstopi(j))-win dat.ts(nstopi(j))+win])
+%             %resp{j} = input ( '    > include selection as noise [y/n] > ','s');
+%             pause(0.2)
+% 
+%         end    
+%         close(figure(1));
     else
         
-        fprintf('    > %d noise episodes included \n',  0 )
+        fprintf('    > %d noise episodes excluded \n',  0 )
         
         noise=[];
-    end
+ end
     
     
 else

@@ -1,6 +1,7 @@
 function [stats]=sw_get_stats(dat,ev,opt)
 %[stats]=sw_get_stats(dat,ev,opt)
 
+histwin=10;% histogram window for averaging event properties in s
 
 %% some descriptive stats---------------------------------------------------
 % histogram, mean, std, var of properties 
@@ -24,7 +25,8 @@ stats.stdamp=std([ev.amplitude]);
 
 %% event dynamics over time (10 sec bins)
 %disp('Hist')
-stats.tsbin=[dat.ts(1):30:dat.ts(end)];
+
+stats.tsbin=[dat.ts(1):histwin:dat.ts(end)];
 [stats.c_time,stats.ind_time]=histc([ev.tsstart],stats.tsbin);
 
 for i=1:length(stats.tsbin)
@@ -71,6 +73,13 @@ switch opt.detect
 end
 
 [stats.sta_s,stats.sta_t,stats.sta_E] = sta(alltsabs(ind(1:n)) ,dat.f, dat.ts,'n',[],[],twin,1);
-        
-        
-%save ([opt.pat opt.fn '_' opt.detect '_stats.mat'], 'ev' , 'opt', 'stats');
+
+%Find total time of data (- noisy bits) *Added by Julia 30.11.16
+noiseLength=0;
+for k=1:length(opt.noise)
+    noiseLength=noiseLength+length(opt.noise(k).ind);
+end
+stats.TimeinMins = num2str((length(dat.ts)-noiseLength)/dat.fs/60);
+
+%Save stats
+save ([opt.pat opt.fn '_' opt.detect ' detectlim=' num2str(opt.detectlim) '_stats_swOutput.mat'], 'ev' , 'opt', 'stats');
