@@ -43,10 +43,11 @@ function [dat] = sw_load_LFP (opt)
 %      dn=[opt.pat]; opt=dn.fn; ext=opt.ext;
 % end
 % 
-% dn=opt.pat; fn=opt.fn; ext=opt.ext;
-% 
 
-switch ext 
+ dn=opt.pat; fn=opt.fn; ext=opt.ext;
+ 
+
+switch opt.ext 
     
     case '.mat'
         

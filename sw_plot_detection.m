@@ -1,8 +1,14 @@
-
 function [fh]= sw_plot_detection(dat,ev, stats,opt)
+% funtion to plot a summary of detection results and save as pdf
 
-%plot the results
+%% Get the length of the noise and discard it when computing the total duration
+%and the frequency of spindles per seconds
+noiseLength=0;
+for k=1:length(opt.noise)
+    noiseLength=noiseLength+length(opt.noise(k).ind);
+end
 
+%% if plotting is enabled in options
 if opt.plt
     fh=figure(1);
     clf;
@@ -14,30 +20,74 @@ if opt.plt
     xpos=0.01; xpos2=0.5; xpos3=0.8;
     %xpos2=0.5;
     fontnm='FixedWidth';
-    text(xpos,1.3,  opt.detect , 'fontsize',14,'FontName',fontnm)
-    text(xpos,1, [ dat.info.fn ], 'fontsize',8,'FontName',fontnm)
-    text(xpos,0.8, ['Detected: ' num2str(size(ev,2)) ' ' opt.detect ' events in ' num2str(length(dat.ts)/dat.fs/60)...
-                     ' mins  = ' num2str(size(ev,2)/(length(dat.ts)/dat.fs)) ' Hz ' ], 'fontsize',10,'FontName',fontnm )
-    
-    text(xpos,0.6, ['mean length: ' num2str(stats.mlen*1000), ' ms' ], 'fontsize',10,'FontName',fontnm)
-    text(xpos2,0.6, ['mean amp: ' num2str(stats.mamp), ' uV' ], 'fontsize',10,'FontName',fontnm)
-    text(xpos,0.4, ['mean freq: ' num2str(stats.mfreq), ' Hz' ], 'fontsize',10,'FontName',fontnm)
-    %text(xpos,0.8, ['      ' fstr.day ' at ' fstr.time ], 'fontsize',14,'FontName',fntstr)
-
-    h1=subplot(5,2,3:4);
-    plot((dat.ts-dat.ts(1))/60,dat.csc,'k');
-    hold on
-    if isfield (ev,'tsabsmax')
-         kk= ismember(dat.ts,[ev.tsabsmax]);
-         plot( ([ev.tsabsmax]-dat.ts(1))/60 , dat.csc(kk) ,'.r');
-    else
-         kk= ismember(dat.ts,[ev.tspeak]);
-         plot( ([ev.tspeak]-dat.ts(1))/60 , dat.csc(kk) ,'.r');
+    text(xpos,1.3,  opt.detect , 'fontsize',14,'FontName',fontnm,'interpreter','none')
+    if isfield(dat,'info');
+    text(xpos,1, [ dat.info.fn ], 'fontsize',8,'FontName',fontnm, 'interpreter','none')
     end
-
-  
+   
+    text(xpos,0.8, ['Detected: ' num2str(size(ev,2)) ' ' opt.detect ' events in ' num2str((length(dat.ts)-noiseLength)/dat.fs/60)...
+                     ' mins (noise excluded) = ' num2str(size(ev,2)/((length(dat.ts)-noiseLength)/dat.fs)) ' Hz ' ], 'fontsize',10,'FontName',fontnm ,'interpreter','none')
+    
+    text(xpos,0.6, ['mean length: ' num2str(stats.mlen*1000), ' ms' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
+    
+    text(xpos2,0.6, ['mean amp: ' num2str(stats.mamp), ' uV' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
+    text(xpos,0.4, ['mean freq: ' num2str(stats.mfreq), ' Hz' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
+    text(xpos2,0.4, ['total length: ' num2str(sum(cat(1,ev.length))), ' s' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
+    %text(xpos,0.8, ['      ' fstr.day ' at ' fstr.time ], 'fontsize',14,'FontName',fntstr)
+     
+    %%
+    h1=subplot(5,2,3:4);
+    
+    %plot((dat.ts-dat.ts(1)),dat.csc,'k');
+    plot((dat.ts),dat.csc,'k');
+%     set(gca,'XTick',0:100:length(dat.ts));
+    hold on
+    if ~isempty(opt.noise)
+    plot(dat.ts([opt.noise.ind]),dat.csc([opt.noise.ind]),'.','color', [.7 .7 .7]);
+    end
     
     
+    if isfield (ev,'tsabsmax')
+        kk= find(ismember(dat.ts,[ev.tsabsmax]));
+        %          plot( (([ev.tsabsmax])-dat.ts(1)) , dat.csc(kk) ,'.r');
+        %Check no duplicates (Julia)
+        if length(unique([ev.tsabsmax]))==length([ev.tsabsmax])
+            plot( (([ev.tsabsmax])) , dat.csc(kk) ,'.r');
+        else
+            plot( ((unique([ev.tsabsmax]))) , dat.csc(kk) ,'.r');
+        end
+    else
+        kk= ismember(dat.ts,[ev.tspeak]);
+        %plot( ([ev.tspeak]-dat.ts(1)) , dat.csc(kk) ,'.r');
+        plot( ([ev.tspeak]) , dat.csc(kk) ,'.r');
+    end
+ 
+    %plot csc of events in blue (Julia)
+    if isfield (ev, 'tsstart') && isfield (ev, 'tsstop')
+        if length(unique([ev.tsstart])) == length(unique([ev.tsstop]));
+            strt = find(ismember(dat.ts, unique([ev.tsstart])));
+            stp = find(ismember(dat.ts, unique([ev.tsstop])));
+            
+            for p = 1:length(strt)
+                plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');
+                
+            end
+        else
+            [~, ind] = unique([ev.tsabsmax]);
+            evstart = [ev.tsstart];
+            evstop = [ev.tsstop];
+            evstart = evstart(ind);
+            evstop = evstop(ind);
+            strt = find(ismember(dat.ts, evstart));
+            stp = find(ismember(dat.ts, evstop));
+            
+            for p = 1:length(evstart)
+                %     plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');
+                plot((dat.ts(evstart(p):evstop(p))),dat.csc(evstart(p):evstop(p)),'b');
+            end
+            
+        end
+    end
   
     %line(([[ev.tsabsmax]' [ev.tsabsmax]']'-dat.ts(1))./60, repmat([0 1000],length([ev.tsabsmax]),1)' ,'color','r');
     hold off
@@ -46,14 +96,15 @@ if opt.plt
     box off
     set(h1,'xticklabel',[],'TickDir','out', 'xcolor','w')
     
-        
+     %%   
     h2=subplot(5,2,5:6); %% event properties over time
+     
     % moving average plot?
-    plot((stats.tsbin-dat.ts(1))/60,zscore(stats.avc),'k'); 
+    plot((stats.tsbin),zscore(stats.avc),'k'); 
     hold on
-    plot((stats.tsbin-dat.ts(1))/60,zscore(stats.avamp),'b');
-    plot((stats.tsbin-dat.ts(1))/60,zscore(stats.avlen),'r');
-    plot((stats.tsbin-dat.ts(1))/60,zscore(stats.avfreq),'g');
+    plot((stats.tsbin),zscore(stats.avamp),'b');
+    plot((stats.tsbin),zscore(stats.avlen),'r');
+    plot((stats.tsbin),zscore(stats.avfreq),'g');
     hold off
     axis tight
     box off
@@ -76,18 +127,21 @@ if opt.plt
     
     legend({'# events', 'Amplitude','Lengths','Frequency'},'FontSize',7,...
             'position',[  0.759  0.761        0.171     0.079])  
-    xlabel('Time(min)')
+    xlabel('Time(sec)')
     ylabel('z-score')
     set(h2,'TickDir','out');
-    set(h2, 'position',[0.13    0.49  0.775  0.124]);
-    
+    set(h2, 'position',[0.13    0.49  0.775  0.124], 'ylim',[-3 3]);
     linkaxes([h1 h2],'x')
+    
+   
+  
+    %%
     subplot(5,2,7)
     plot(stats.sta_t,stats.sta_s,'r')
     title('Wave triggered average')
     switch opt.detect
         case 'ripple'
-            axis([-0.05 0.05 -500 500]);
+            axis([-0.025 0.025 -500 500]);
         case 'spindle'
             axis([-0.5 0.5 -500 500]);
         case 'delta'
@@ -127,8 +181,9 @@ if opt.plt
      title ('Length distribution')
      
      
-     print ('-dpdf','-painters' ,[opt.pat opt.fn '_' opt.detect '.pdf'])
+%      print ('-dpdf','-painters' ,[opt.pat opt.fn '_' opt.detect '.pdf'])
      disp(['  > created '  opt.pat opt.fn '_' opt.detect '.pdf'])
+     
 else
     fh=[];
     

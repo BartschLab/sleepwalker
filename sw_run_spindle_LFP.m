@@ -48,8 +48,8 @@ locthrwin=0.2; %  local threshold window
 % check options  set to standard values if not set:
 opt0  =     {'detect',   'spindle';   % detect spindles
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
-            'verbosePlus' 0;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
-            'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
+            'verbosePlus', 0;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
+            'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      500;         % sampling rate to downsample to;  eg opt.reFs=100;
             'filetype',  'ncs';       % data type  eg opt.filetype='ncs';
@@ -65,7 +65,7 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'maxamp',    1000;        % max amplitude for spindle events in uV
             'detectlim', 3.5;         % detection limit in signal sd
             'startendlim', 1.5;       % start/end limit for start/end times in signal sd
-            'noiselim',   25;         % exclude all signal with sd >= noiselim  
+            'noiselim',   30;         % exclude all signal with sd >= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'noise',     [];         % empty field for noise struct, optional simple mask for noisy epochs 

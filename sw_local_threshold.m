@@ -1,4 +1,4 @@
-function [localth=sw_local_thresholds(env, istart0, istop0, threshwin, threshold)  
+function [istart,istop]=sw_local_threshold(env, istart0, istop0, threshwin, threshold)  
 %$ function to return local threshold crossing for 
 
         if istart0> threshold %min n samples from start
