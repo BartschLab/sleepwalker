@@ -1,6 +1,11 @@
 function [stats]=sw_get_stats(dat,ev,opt)
 %[stats]=sw_get_stats(dat,ev,opt)
 
+if isfield (ev, 'auto')
+    ev=ev.auto;
+end
+    
+
 histwin=10;% histogram window for averaging event properties in s
 
 %% some descriptive stats---------------------------------------------------

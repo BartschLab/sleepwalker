@@ -3,6 +3,10 @@ function [fh]= sw_plot_detection(dat,ev, stats,opt)
 
 %% Get the length of the noise and discard it when computing the total duration
 %and the frequency of spindles per seconds
+if isfield(ev,'auto')
+    ev=ev.auto;
+end
+
 noiseLength=0;
 for k=1:length(opt.noise)
     noiseLength=noiseLength+length(opt.noise(k).ind);

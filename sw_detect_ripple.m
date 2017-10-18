@@ -525,19 +525,20 @@ if ~(opt.verbose || opt.verbosePlus)
         disp(['No ripples detected ! Check settings and or data!'])
     else
         disp(['Detected ' num2str(jj) ' ripples out of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
-        if opt.verbosePlus
-            rip0.man=man;
-            rip0.auto=rip;
-            rip=rip0;
-        end
+      
     end
 % waitbar(i/max_n,mh)
-progressbar(1,1)
 
+progressbar(1,1)
 pause(2)
 %close (mh)
 end     
 
+if opt.verbosePlus
+    rip0.man=man;
+    rip0.auto=rip;
+    rip=rip0;
+end
 
 
 warning on all
