@@ -48,7 +48,8 @@ locthrwin=0.2; %  local threshold window
 % check options  set to standard values if not set:
 opt0  =     {'detect',   'spindle';   % detect spindles
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
-            'verbosePlus', 0;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
+            'verbosePlus', 1;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
+            'textoutput',0;           % print text output to command line during automatic detection
             'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      500;         % sampling rate to downsample to;  eg opt.reFs=100;
@@ -56,16 +57,16 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'filterband',[8 16];      % bandpass filter edges eg opt.filterband=[120 250];
             'plt',       1;           % generate summary figure and print pdf [0|1]
             'pltwin'     1;
-            'localwin',  0.5;        % window to find beginning and end of event with local threshold
+            'localwin',  1;        % window to find beginning and end of event with local threshold
             'startind',  1;
             'minlen',    0.25;        % min length of spindle in sec
             'maxlen',    3;           % max length of spindle in sec
             'mingap',    0.25;           % min gap to seperate spindles
             'minamp',    25;          % min amplitude for spindle events in uV
             'maxamp',    1000;        % max amplitude for spindle events in uV
-            'detectlim', 3.5;         % detection limit in signal sd
+            'detectlim', 7.5;         % detection limit in signal sd
             'startendlim', 1.5;       % start/end limit for start/end times in signal sd
-            'noiselim',   30;         % exclude all signal with sd >= noiselim  
+            'noiselim',   35;         % exclude all signal with sd >= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'noise',     [];         % empty field for noise struct, optional simple mask for noisy epochs 
@@ -122,7 +123,7 @@ elseif isstruct(dat)
 
 end
 
-%% wide bandpass
+%% start with a low pass filter data?
 dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
@@ -152,6 +153,8 @@ else
     fh=[];
 end
 
-savefig(fh,[opt.fn '.fig'])
+%save matlab figure if needed:
+%savefig(fh,[opt.fn '.fig'])
+
 end
 

@@ -40,6 +40,8 @@ locthrwin=0.1; %  local threshold window
 opt0  =     {'detect',   'ripple';    % detect ripples
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
             'verbosePlus',   0;       % verbose Plus = manual check on|off [0|1]; eg: opt.verbosePlus=0 #==off;
+            'textoutput',0;           % print text output to command line during automatic detection
+            'startind',   1;          % index of candidate event to start detection at 
             'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      1000;        % sampling rate to downsample to;  eg opt.reFs=500;
