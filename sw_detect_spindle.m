@@ -533,11 +533,7 @@ if ~(opt.verbose || opt.verbosePlus)
         disp(['No spindles detected ! Check settings and or data!'])
     else
         disp(['Detected ' num2str(ispin) ' spindlesout of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
-        if opt.verbosePlus
-            spin0.man=man;
-            spin0.auto=spin;
-            spin=spin0;
-        end
+        
     end
     % waitbar(i/max_n,mh)
     progressbar(1,2)
@@ -546,6 +542,11 @@ if ~(opt.verbose || opt.verbosePlus)
 %close (mh)
 end     
 
+if opt.verbosePlus
+    spin0.man=man;
+    spin0.auto=spin;
+    spin=spin0;
+end
 
 end
 
