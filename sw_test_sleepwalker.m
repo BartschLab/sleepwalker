@@ -1,10 +1,7 @@
 % script to test sleepwalker functions
 
-%%  check path and dependencies
-% find dir name sleepwalker
-% check test data dir and files
 
-
+pathfile='data/csc_CA1_rest.ncs';
 
 %%  check
 % run ripple detection
@@ -13,24 +10,17 @@
 optr=[];
 optr.filterband=[130 250];
 optr.detect='ripple';
-
-%% run ripple
-[optr, rip, stats, fh] = sw_run_ripple_LFP('data/csc_CA1_rest.ncs',optr);
-
-
+[optr, rip, rstats, rfh] = sw_run_ripple_LFP(pathfile,optr);
 
 %% run spindle
 opts=[];
 opts.detect='spindle';
-[opts, spin, stats, fh] = sw_run_spindle_LFP('data/csc_PrL_rest.ncs',opts);
-
-
-
+[opts, spin, sstats, sfh] = sw_run_spindle_LFP(pathfile,opts);
 
 %% run delta detection
 optd=[];
 optd.detect='delta';
-[optd,del,opt,stats,fh] = sw_run_delta_LFP('data/csc_PrL_rest.ncs');
+[optd,del,opt,dstats,dfh] = sw_run_delta_LFP(pathfile);
 
 
 

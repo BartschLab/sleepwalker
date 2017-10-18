@@ -10,7 +10,7 @@ optr.detect='ripple';
 optr.verbose= 0;             % use non interactive verbose mode, allows clicking through every event detection 
                              % verbose on|off > [0|1]; eg: opt.verbose=0;
                            
-optr.verbosePlus=   0;       % use interactive verbose mode, allows *manual* scoring of detected events 
+optr.verbosePlus=  1;       % use interactive verbose mode, allows *manual* scoring of detected events 
                              % verbosePlus on|off > [0|1]; eg: opt.verbosePlus=1
                              
 optr.textoutput=0;           %give text output to command line during automatic detection 0|1                            
@@ -34,7 +34,7 @@ optr.noiselim=   25;         % exclude signal with zscore(sig^2)>= noiselim
 opt.startind=1; 
 %% detection settings
 % initially the limits will have to be changed frequently according to your data quality
-optr.detectlim= 3.5;         % detection limit in signal sd
+optr.detectlim=  5;         % detection limit in signal sd
 optr.startendlim= 1.5;       % start/end limit for start/end times in signal sd
 
 % the following will need to be changed less often:
