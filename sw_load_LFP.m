@@ -34,23 +34,25 @@ function [dat] = sw_load_LFP (opt)
 % end
 
 % possibiltiy to give whole file path in dn
-% if ischar(dn)
-%     [dn0,fn0,ext0] = fileparts(dn);
-%     if ~isempty(ext0)
-%         dn=[dn0 filesep]; fn=fn0; ext=ext0;
-%     end
-% elseif isstruct(dn)
-%      dn=[opt.pat]; opt=dn.fn; ext=opt.ext;
-% end
-% 
-dn=opt.pat; fn=opt.fn; ext=opt.ext;
- 
+if ischar(opt)
+     dn=opt;opt=[];
+    [dn0,fn0,ext0] = fileparts(dn);
+    
+    if ~isempty(ext0)
+        opt.pat=[dn0 filesep];
+        opt.fn=fn0;
+        opt.ext=ext0;
+        opt.ts=[];
+    end
+  
+end
+
 
 switch opt.ext 
     
     case '.mat'
         
-        data=load ([dn  fn ext]);
+        data=load ([opt.pat  opt.fn opt.ext]);
         
         %change conversion factors field names etc here:
 %         dat.csc=data.values*data.scale*1e6;
@@ -67,32 +69,32 @@ switch opt.ext
    case '.ncs'
        
         if ~isempty(opt.ts)
-           [dat.csc,dat.ts,dat.fs,dat.info] = load_csc([dn fn ext],'ts',opt.ts);
+           [dat.csc,dat.ts,dat.fs,dat.info] = load_csc([opt.pat  opt.fn opt.ext],'ts',opt.ts);
         else
-           [dat.csc,dat.ts,dat.fs,dat.info] = load_csc([dn fn ext],'all');
+           [dat.csc,dat.ts,dat.fs,dat.info] = load_csc([opt.pat  opt.fn opt.ext],'all');
         end
-        dat.info.fn=[dn  fn ext];
+        dat.info.fn=[opt.pat  opt.fn opt.ext];
         dat.info.accessed=datestr(now);
         
         
     case {'.occ4','.fro4'} %score files    
         
         % load datasets
-        [dat.csc, dat.ts,dat.fs, dat.info] = import_SCORE_occ4_fro4_data([ dn fn ext],400);
-        dat.info.fn=[dn  fn ext];
+        [dat.csc, dat.ts,dat.fs, dat.info] = import_SCORE_occ4_fro4_data([opt.pat  opt.fn opt.ext],400);
+        dat.info.fn=[opt.pat  opt.fn opt.ext];
         dat.info.accessed=datestr(now);
         
         
 %%     add custom load functions here, examples:
 %             case 'abf'    
 %                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
-%                 [d,si]=abfload([file.pat file.fn file.ext]);
+%                 [d,si]=abfload([opt.pat  opt.fn opt.ext]);
 %                 dat.csc=d;
 %                 dat.fs=round(1/si*1e6);
 %                 dat.ts=0:si:(length(d)*si)-1;
 %
 %             case 'abf2'
-%                 [dat.csc,dat.ts,dat.fs] = axon_get_cont_data([file.pat file.fn file.ext]);
+%                 [dat.csc,dat.ts,dat.fs] = axon_get_cont_data([opt.pat  opt.fn opt.ext]);
 
  
 

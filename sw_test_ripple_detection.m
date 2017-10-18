@@ -1,7 +1,19 @@
 % script to test sleepwalker ripple detection
-
+close all; 
+clearvars;
 %% run ripple detection test
-% settings for analysis: 
+
+%% test loading data: add your data location here:
+pathfile= 'data/csc_CA1_rest.ncs';
+
+%% load data
+[dat] = sw_load_LFP (pathfile);
+figure(1); clf
+plot(dat.ts, dat.csc,'k');
+pause(2)
+close all
+
+%% settings for ripple detection
 optr=[];
 
 %% operation mode
@@ -23,7 +35,7 @@ optr.load=      1;           % load previously filtered/rectified raw data [0|1]
 optr.ts=        [];          % limit data to timestamp range 
 optr.reFs=      1000;        % sampling rate to downsample to;  eg opt.reFs=500; set to original sampling rate if not needed
 optr.filetype=  'ncs';       % data type  
-opt.filetype='ncs';
+
 optr.filterband=[120 250];   % bandpass filter edges for eg opt.filterband=[120 250];
 optr.plt=       1;           % generate summary figure and print pdf > [0|1]
 
@@ -55,8 +67,6 @@ optr.lenbin=0:0.005:0.5; % bins for descriptive stats
 optr.ampbin=0:5:500;
 optr.freqbin=100:2.5:250;         
 
-%%
-pathfile= 'data/csc_CA1_rest.ncs';
 
 %% run with set parameter settings, 
 [optr, rip, stats, fh] = sw_run_ripple_LFP(pathfile,optr);
