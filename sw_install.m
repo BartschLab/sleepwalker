@@ -1,7 +1,7 @@
 function sw_install
 
 d=pwd; 
-addpath(d, [d '/lib']);
+addpath(d, [d '/lib'],[d '/etc'] );
 savepath 
 
-disp ('added and saved sleepwlaker to the Matlab path!')
+disp ('   > added and saved sleepwalker to the Matlab path!')

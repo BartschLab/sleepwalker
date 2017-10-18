@@ -513,8 +513,9 @@ while i<length(start_ind)-1
 %         waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.'])
         progressbar(i/(max_n+20),1)
     end
-    
-    disp(' ')
+    if (opt.verbose || opt.verbosePlus)
+        disp(' ')
+    end
 end
 
 if ~(opt.verbose || opt.verbosePlus)

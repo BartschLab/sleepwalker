@@ -164,9 +164,9 @@ if isempty(progfig)
     % Initialize progress bar 
     switch img
         case 1
-            R=imread('etc\ripple.jpg');
+            R=imread('ripple.jpg');
         case 2
-             R=imread('etc\spindle.jpg');
+            R=imread('spindle.jpg');
     end
         
     progfig = figure(...

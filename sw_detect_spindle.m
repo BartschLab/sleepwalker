@@ -520,7 +520,9 @@ if ~(opt.verbose || opt.verbosePlus)
    
 end
 
-disp(' ');
+if (opt.verbose || opt.verbosePlus)
+    disp(' ')
+end
     
 end
 
