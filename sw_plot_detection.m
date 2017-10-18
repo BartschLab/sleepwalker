@@ -185,7 +185,7 @@ if opt.plt
      title ('Length distribution')
      
      
-%      print ('-dpdf','-painters' ,[opt.pat opt.fn '_' opt.detect '.pdf'])
+     print ('-dpdf','-painters' ,[opt.pat opt.fn '_' opt.detect '.pdf'])
      disp(['  > created '  opt.pat opt.fn '_' opt.detect '.pdf'])
      
 else
