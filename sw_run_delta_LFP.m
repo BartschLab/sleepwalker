@@ -62,7 +62,7 @@ opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'lenbin', 0:0.1:3;
-            'ampbin', 0:50:1500;
+            'ampbin', 0:50:2000;
             'freqbin', [0:0.2:5]};        
                  
 for i=1:length(opt0)
@@ -104,6 +104,10 @@ else
     end
     
 end
+
+%% 
+dat= sw_filter_lfp (dat, opt);
+
 
 % downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
