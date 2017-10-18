@@ -6,7 +6,7 @@ clearvars;
 %% test loading data: add your data location here:
 pathfile= 'data/csc_CA1_rest.ncs';
 
-%% load data
+%load data
 [dat] = sw_load_LFP (pathfile);
 figure(1); clf
 plot(dat.ts, dat.csc,'k');
