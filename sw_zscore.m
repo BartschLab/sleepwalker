@@ -50,7 +50,7 @@ end
 if ~isempty(noise)
     % make logical array from indices
     mask=false(size(x));
-    mask(noise)=true;
+    mask([noise.ind])=true;
 else
     mask= false(size(x));   
 end

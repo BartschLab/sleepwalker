@@ -28,8 +28,8 @@ optr.verbosePlus=  0;       % use interactive verbose mode, allows *manual* scor
 optr.textoutput=0;           %give text output to command line during automatic detection 0|1                            
 %% basic settings (need little change)
 % save/load intermediate data, set both to zero to start with a clean sheet
-optr.save=      1;           % save filtered/rectified to speed up repeated runs/testing parameters [0|1]; eg opt.load=1;
-optr.load=      1;           % load previously filtered/rectified raw data [0|1]; eg opt.load=1; 
+optr.save=      0;           % save filtered/rectified to speed up repeated runs/testing parameters [0|1]; eg opt.load=1;
+optr.load=      0;           % load previously filtered/rectified raw data [0|1]; eg opt.load=1; 
 
 % data settings 
 optr.ts=        [];          % limit data to timestamp range 
