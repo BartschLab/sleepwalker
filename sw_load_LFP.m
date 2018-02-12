@@ -85,6 +85,20 @@ switch opt.ext
         dat.info.accessed=datestr(now);
         
         
+        
+    case {'.continuous'} % open ephys
+        
+        %pre downsampling to 500 Hz
+        ds=4;
+        [csc, ts, info] = load_open_ephys_data([opt.pat opt.fn opt.ext]); 
+        dat.csc=downsample(csc',4);
+        dat.ts=downsample(ts',4);
+        dat.fs=info.header.sampleRate/ds;
+        
+        dat.info.fn=[opt.pat  opt.fn opt.ext];
+        
+        dat.info.accessed=datestr(now);
+        
 %%     add custom load functions here, examples:
 %             case 'abf'    
 %                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  

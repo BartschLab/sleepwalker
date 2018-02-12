@@ -1,4 +1,4 @@
-function [noise]=sw_simple_noise_rejection(varargin)
+function [noise,dat]=sw_simple_noise_rejection(varargin)
 % %sleepwalker help---------------------------------------------------------
 %  [noise]=sw_simple_noise_rejection(dat, nthreshold, view)
 %  sleepwalker simple noise rejection
@@ -61,7 +61,7 @@ nstarti = find (zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
 nstopi = find  (zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold );
 
 nswin=round(win*dat.fs);
-
+if ~isempty(nstarti)
 %%
 for i=1:length(nstarti)
     tmp1 = nstarti(i) -round(win*dat.fs);
@@ -75,20 +75,21 @@ for i=1:length(nstarti)
     end;
     nstop2(i)=tmp2;
 end
-%%
-dns=diff(nstart2);
-kdns=find(dns<nswin);
-nstart2(kdns+1)=[];
-
-dns=diff(nstop2);
-kdns=find(dns<nswin);
-nstop2(kdns+1)=[];
+%% remove short epochs of noise?
+% dns=diff(nstart2);
+% kdns=find(dns<nswin);
+% nstart2(kdns+1)=[];
+% 
+% dns=diff(nstop2);
+% kdns=find(dns<nswin);
+% nstop2(kdns+1)=[];
 
 
 %figure(2)
 %plot(dat.ts,zcsc,'k')
 %plot(dat.ts,dat.csc)
-    
+end
+
 %%
 if any(noise0)
 
@@ -98,7 +99,7 @@ if any(noise0)
         % manual review of detected noise
         
 
-        figure(2)
+        fh = figure(2);
         clf;
         set(gcf,'position',[ 100        600         523         283], 'name', 'Simple noise rejection')
         plot(dat.ts,zcsc,'k')
@@ -119,19 +120,13 @@ if any(noise0)
         %% remove unwanted noise epochs
         k=strcmpi(resp,'n');
         nstart2(k)=[];nstop2(k)=[];
-        %close(figure(2));
+        close(fh);
     end   
     
    
 if ~isempty(nstart2)    
         %% generate final noise struct
         %% clear up redundant noise epochs
-        for i=1:length(nstart2)
-            
-            
-        
-        end
-        
         
         for j=1:length(nstart2)
             noise(j).ind=nstart2(j):nstop2(j);
@@ -143,7 +138,7 @@ if ~isempty(nstart2)
 
 
         fprintf('    > %d noise episodes included \n',  length(noise) )
-        figure(2)
+        fh=figure(2);
         set(gcf,'position',[19         734        1100         253], 'name', 'Simple noise rejection')
         plot(dat.ts,dat.csc,'k')
         hold on
@@ -155,7 +150,19 @@ if ~isempty(nstart2)
         plot(dat.ts(nstop2),dat.csc(nstop2),'ro')
         hold off
         formatfig
+        close (fh) 
         
+        %% experimental:
+        % set noise epochs to zero in signal 
+        
+        
+        
+        %dat.csc(noiseindall)=0;
+        % not good sets off the filters, ICA , & subtract noise component? ?
+        
+        
+        
+%%        
 %         for j=1:length(nstarti)
 %             title([ ' noise epoch #' num2str(j)] )
 %             set(gca,'xlim', [dat.ts(nstopi(j))-win dat.ts(nstopi(j))+win])
@@ -168,7 +175,7 @@ if ~isempty(nstart2)
         
         fprintf('    > %d noise episodes excluded \n',  0 )
         
-        noise=[];
+        noise.ind=[];
  end
     
     
@@ -176,7 +183,7 @@ else
     
     
     fprintf('    > no noise detected at current threshold = %d \n', nthreshold )
-    noise=[];
+    noise.ind=[];
 end
 
 %%

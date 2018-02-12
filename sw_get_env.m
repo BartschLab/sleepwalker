@@ -51,14 +51,14 @@ else
     waitbar(3/4,mh,msg0) ;drawnow;
     %sw_zscore(x,dim,mask,sigma)
     dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
-    [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f);
+    [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f,1,[opt.noise.ind]);
 
     
      
     %% only for fast oscillations
     if opt.filterband(1)> 5 
          %  rectify
-         [dat]=sw_rectify_csc(dat,0,opt.noise,[]);
+         [dat]=sw_rectify_csc(dat,0,[opt.noise.ind],[]);
       
         %spline fit peaks of zscored rectified signal: dat.rz
         [mx,ind] = findpeaks(dat.rz); 

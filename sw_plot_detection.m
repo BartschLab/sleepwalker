@@ -26,11 +26,11 @@ if opt.plt
     fontnm='FixedWidth';
     text(xpos,1.3,  opt.detect , 'fontsize',14,'FontName',fontnm,'interpreter','none')
     if isfield(dat,'info');
-    text(xpos,1, [ dat.info.fn ], 'fontsize',8,'FontName',fontnm, 'interpreter','none')
+    text(xpos,1, [ opt.fn opt.ext ], 'fontsize',8,'FontName',fontnm, 'interpreter','none')
     end
    
     text(xpos,0.8, ['Detected: ' num2str(size(ev,2)) ' ' opt.detect ' events in ' num2str((length(dat.ts)-noiseLength)/dat.fs/60)...
-                     ' mins (noise excluded) = ' num2str(size(ev,2)/((length(dat.ts)-noiseLength)/dat.fs)) ' Hz ' ], 'fontsize',10,'FontName',fontnm ,'interpreter','none')
+                     ' mins   = ' num2str(size(ev,2)/((length(dat.ts)-noiseLength)/dat.fs)) ' Hz ' ], 'fontsize',10,'FontName',fontnm ,'interpreter','none')
     
     text(xpos,0.6, ['mean length: ' num2str(stats.mlen*1000), ' ms' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
     
@@ -47,7 +47,7 @@ if opt.plt
 %     set(gca,'XTick',0:100:length(dat.ts));
     hold on
     if ~isempty(opt.noise)
-    plot(dat.ts([opt.noise.ind]),dat.csc([opt.noise.ind]),'.','color', [.7 .7 .7]);
+        plot(dat.ts([opt.noise.ind]),dat.csc([opt.noise.ind]),'.','color', [.7 .7 .7]);
     end
     
     
@@ -185,8 +185,10 @@ if opt.plt
      title ('Length distribution')
      
      
-     print ('-dpdf','-painters' ,[opt.pat opt.fn '_' opt.detect '.pdf'])
-     disp(['  > created '  opt.pat opt.fn '_' opt.detect '.pdf'])
+     %print ([opt.pat opt.fn '_' opt.detect '.pdf'],'-dpdf','-painters')
+     savefig ([opt.pat opt.fn '_' opt.detect '.fig'])
+    
+     disp(['  > created '  opt.pat opt.fn '_' opt.detect '.fig'])
      
 else
     fh=[];

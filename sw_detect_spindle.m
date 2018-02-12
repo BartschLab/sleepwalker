@@ -273,7 +273,7 @@ while i<length(start_ind)-1
             && (spin_len < opt.maxlen) ... % && (spin_freq > 6)...
             && (spin_amp > opt.minamp)... %added by Julia 27.1.16
             &&  (nabove/totlen) >= 0.5...
-%             &&  ~any(ismember(tmp(1):tmp(2),[opt.noise.ind]))  %Uncomment if
+            &&  ~any(ismember(tmp(1):tmp(2),[opt.noise.ind]))  %Uncomment if
     
     %% make into function?
     %apply local threshold for start & stop times changed from nsamples to time window
@@ -534,7 +534,7 @@ if ~(opt.verbose || opt.verbosePlus)
         spin=[];
         disp(['No spindles detected ! Check settings and or data!'])
     else
-        disp(['Detected ' num2str(ispin) ' spindlesout of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
+        disp(['Detected ' num2str(ispin) ' spindles out of ' num2str(max_n) ' threshold crossings!'])
         
     end
     % waitbar(i/max_n,mh)

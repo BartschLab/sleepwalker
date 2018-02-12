@@ -212,7 +212,7 @@ while i<length(allind)-1 % walk through all detection indices
     
     
     %% get start, max/min and end times
-    if  tmp(1)-win0>0
+    if  (tmp(1)-(win0*3) > 0) && (tmp(1)+(win0*3) < length(dat.env) )
         switch wavetype
             case -1  %% negative half-wave
                 tmp(3)=next_peak( dat.env(tmp(1)-win0:tmp(1)),tmp(1),'maxback'); % start 
@@ -410,9 +410,13 @@ while i<length(allind)-1 % walk through all detection indices
     
    % check if criteria apply
    % added minlen 13/08/2012, UB
-    if (amp>=opt.minamp) && (amp<opt.maxamp)...
-        && (len>=opt.minlen)  && (len<=opt.maxlen) && ( tmp(1)-win0>0 )  ...
-        && ~any( ismember( dat.csc(tmp(3):tmp(6)) , opt.clipping) ); 
+    if (amp>=opt.minamp)...
+        && (amp<opt.maxamp)...
+        && (amp>opt.minamp)...
+        && (len>=opt.minlen)...
+        && (len<=opt.maxlen)...
+        && ( tmp(1)-win0>0 )...
+        && ~any( ismember( tmp , [opt.noise.ind]) ); 
         
         
         switch abs(wavetype)
@@ -523,7 +527,7 @@ while i<length(allind)-1 % walk through all detection indices
 end
 
 if ~opt.verbose
-    msg={''; ''; ['Detected ' num2str(length(delta)) ' delta waves out of ' num2str(max_n) ' threshold crossings!'] ; 'Thank you and good night!'};
+    msg={''; ''; ['Detected ' num2str(length(delta)) ' delta waves out of ' num2str(max_n) ' threshold crossings!'] };
     waitbar(1,mh,msg)
     %progressbar(1)
     pause(0.5)

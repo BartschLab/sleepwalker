@@ -48,7 +48,7 @@ locthrwin=0.2; %  local threshold window
 % check options  set to standard values if not set:
 opt0  =     {'detect',   'spindle';   % detect spindles
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
-            'verbosePlus', 1;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
+            'verbosePlus', 0;          % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
             'textoutput',0;           % print text output to command line during automatic detection
             'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
@@ -64,7 +64,7 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'mingap',    0.25;           % min gap to seperate spindles
             'minamp',    25;          % min amplitude for spindle events in uV
             'maxamp',    1000;        % max amplitude for spindle events in uV
-            'detectlim', 7.5;         % detection limit in signal sd
+            'detectlim', 3.0;         % detection limit in signal sd
             'startendlim', 1.5;       % start/end limit for start/end times in signal sd
             'noiselim',   35;         % exclude all signal with sd >= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
@@ -128,17 +128,14 @@ dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
-
-
 %% simple noise rejection
 manualnoisecheck=0;
 % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-[opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck);
+[opt.noise,dat]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck);
 
 %% filter, rectify and calculate envelope
 % insert custom function here to calc signal envelope
 [dat,opt]= sw_get_env(dat,opt);% added as dat.env to dat structure
-
 
 %% run detection
 [spin]=sw_detect_spindle(dat,opt);

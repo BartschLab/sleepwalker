@@ -41,7 +41,7 @@ end
 opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
             'again',     0;           % do data filtering, rectifcation and zscoring again
-            'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
+            'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      100;         % sampling rate to downsample to;  eg opt.reFs=500;
             'filetype',  'ncs';       % data type
@@ -55,9 +55,9 @@ opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'mingap',    0.5;           % min gap to seperate slow wave/delta
             'minamp',    50;          % min amplitude for slow wave/delta events in uV
             'maxamp',    1500;        % max amplitude for slow wave/delta events in uV
-            'detectlim', 3.5;         % detection limit in signal sd
+            'detectlim', 3.0;         % detection limit in signal sd
             'startendlim', 1;       % start/end limit for start/end times in signal sd
-            'noiselim',   50;         % exclude all signal with sd >= noiselim  
+            'noiselim',   35;         % exclude all signal with sd >= noiselim  
             'clipping',  [-inf inf];  % raw uV value that indicates clipping ( = max range )
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
@@ -106,17 +106,17 @@ else
 end
 
 %% 
+
+%% filter data
 dat= sw_filter_lfp (dat, opt);
 
-
-% downsample data
+%% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
 
-
-%% basic noise rejection
-[opt.noise]=sw_simple_noise_rejection(dat, opt.noiselim, 0);
-
-
+%% simple noise rejection
+manualnoisecheck=0;
+% [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+[opt.noise,dat]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck);
 
 %% filter & envelope
 [dat,opt]= sw_get_env(dat,opt);
