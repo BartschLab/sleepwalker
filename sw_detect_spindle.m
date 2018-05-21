@@ -93,7 +93,7 @@ if (opt.verbose || opt.verbosePlus)
     clf
     set(gcf,'color','w','position',[ 15       252         560         706])
     plot(dat.ts,dat.rz,'k')
-    set(gca,'xgrid','on')
+    set(gca,'xgrid','on', 'xtick',[round(dat.ts(1)):round(dat.ts(end))])
     hold on
     
     plot(dat.ts,dat.z+yraw,'color',[.5 .5 .5], 'LineWidth',0.1);
@@ -414,7 +414,8 @@ while i<length(start_ind)-1
  
     
        
-       % final manual check on detected events only 
+       % final manual check on detected events only
+        pause
         if opt.verbosePlus; %verbosePlus = 1
             str='0';
             

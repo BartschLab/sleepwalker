@@ -223,12 +223,12 @@ set(progpatch,'XData',[size(R,2) fractiondone*size(R,2) fractiondone*size(R,2) s
 
 % Update progress figure title bar
 if (fractiondone == 0)
-    titlebarstr = 'Ripple detection  0% complete';
+    titlebarstr = 'Event detection  0% complete';
 else
     runtime = etime(clock,starttime);
     timeleft = runtime/fractiondone - runtime;
     timeleftstr = sec2timestr(timeleft);
-    titlebarstr = sprintf('Ripple detection: ~%2d%%    %s remaining',percentdone,timeleftstr);
+    titlebarstr = sprintf('Event detection: ~%2d%%    %s remaining',percentdone,timeleftstr);
 end
 set(progfig,'Name',titlebarstr)
 

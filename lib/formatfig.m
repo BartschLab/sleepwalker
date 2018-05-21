@@ -1,7 +1,7 @@
 
 fh=gcf;set(fh,'color','w','paperpositionmode','auto');
 lns= findobj(gca,'type','line');
-set (lns,'linewidth', 2);
+set (lns,'linewidth', 1);
 xs= findobj(gco,'type','axes');
 set (gca,'linewidth', 2,'FontSize', 12,'FontName', 'Arial','box','off')
 txt=findall(gca,'type','text');

@@ -87,4 +87,4 @@ end
 stats.TimeinMins = num2str((length(dat.ts)-noiseLength)/dat.fs/60);
 
 %Save stats
-save ([opt.pat opt.fn '_' opt.detect ' detectlim=' num2str(opt.detectlim) '_stats_swOutput.mat'], 'ev' , 'opt', 'stats');
+save ([opt.pat opt.fn '_' opt.detect '_stats.mat'], 'ev' , 'opt', 'stats');

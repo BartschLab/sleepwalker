@@ -64,8 +64,8 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'mingap',    0.25;           % min gap to seperate spindles
             'minamp',    25;          % min amplitude for spindle events in uV
             'maxamp',    1000;        % max amplitude for spindle events in uV
-            'detectlim', 3.0;         % detection limit in signal sd
-            'startendlim', 1.5;       % start/end limit for start/end times in signal sd
+            'detectlim', 1.5;         % detection limit in signal sd
+            'startendlim', 0.5;       % start/end limit for start/end times in signal sd
             'noiselim',   35;         % exclude all signal with sd >= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
@@ -123,10 +123,11 @@ elseif isstruct(dat)
 
 end
 
-%% start with a low pass filter data?
+%% start with wideband filter on raw data
 dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
+% saving filtered data to fn_filt_event.mat
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
 %% simple noise rejection
 manualnoisecheck=0;
@@ -149,9 +150,13 @@ if opt.plt
 else
     fh=[];
 end
+%% save the final detection structure?
+
 
 %save matlab figure if needed:
 %savefig(fh,[opt.fn '.fig'])
+
+%[out] = sw_rem_temporary_data(opt);
 
 end
 

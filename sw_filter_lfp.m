@@ -3,9 +3,9 @@ function dat= sw_filter_lfp (dat, opt)
 % check for previously filtered data
 if isfield (dat,'info')
     
-    if exist([ dat.info.fn(1:end-4) '_filt_' opt.detect '.mat'],'file')==2 && opt.load==1
+    if exist([ opt.pat  dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'],'file')==2 && opt.load==1
 
-        load([ dat.info.fn(1:end-4) '_filt_' opt.detect '.mat']);
+        load([ opt.pat dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat']);
 
     else
         dat.csc= eegfilt(dat.csc,dat.fs,0.5,0);
@@ -21,8 +21,10 @@ if isfield (dat,'info')
 
         if opt.save  % save filtered data to mat file for faster re-loading
             % 
-            disp([ '  > saving broadband filtered data to: ' dat.info.fn(1:end-4) '_filt_' opt.detect '.mat'])
-            save([ dat.info.fn(1:end-4) '_filt_' opt.detect '.mat'],'dat')
+            disp ([ '  > saving broadband filtered data to: '])
+            disp (opt.pat)
+            disp ([ dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'])
+            save([ opt.pat dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'],'dat')
         end
     end
 

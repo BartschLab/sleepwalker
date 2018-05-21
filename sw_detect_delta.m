@@ -78,6 +78,7 @@ if opt.verbose
     set(gcf,'color','w','position',[ 15       252         560         706])
     
     plot(dat.ts,dat.env,'k')
+    set(gca,'xgrid','on', 'xtick',[round(dat.ts(1)):round(dat.ts(end))])
     hold on
     
 %     % maybe spikes in stuct S from MClust
@@ -106,7 +107,7 @@ if opt.verbose
     plot(dat.ts(allind),dat.env(allind),'bo');
     %plot(dat.ts(stop_ind),dat.fz(stop_ind),'bo');
     
-    formatfig
+    %formatfig
     hold off
     disp('##########################################################################')
     disp('                 Delta wave detection: Verbose mode!'  )
@@ -140,7 +141,7 @@ if ~opt.verbose
 end
 
 win0=round(dat.fs*1); %start detection window
-win1=round(dat.fs*0.5); %ceil(dat.fs*0.5); %
+win1=dat.fs*opt.pltwin; %ceil(dat.fs*0.5); %
 winchk=round(opt.mingap * dat.fs);  %round(dat.fs*opt.mingap);
 
 %%fprintf (' detect delta:  mingap = %d\n' , winchk );

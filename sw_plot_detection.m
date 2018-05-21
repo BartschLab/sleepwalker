@@ -66,6 +66,8 @@ if opt.plt
         plot( ([ev.tspeak]) , dat.csc(kk) ,'.r');
     end
  
+    
+    
     %plot csc of events in blue (Julia)
     if isfield (ev, 'tsstart') && isfield (ev, 'tsstop')
         if length(unique([ev.tsstart])) == length(unique([ev.tsstop]));
@@ -73,25 +75,31 @@ if opt.plt
             stp = find(ismember(dat.ts, unique([ev.tsstop])));
             
             for p = 1:length(strt)
-                plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');
-                
+                plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');               
             end
         else
-            [~, ind] = unique([ev.tsabsmax]);
+            % temp fix for non-unique start/stop times
+            %[~, ind0] = unique([ev.tsstop]);
+            [~, ind] = unique([ev.tsstop]);
+            %ind = union (ind0,ind1);
+            
             evstart = [ev.tsstart];
             evstop = [ev.tsstop];
+              
             evstart = evstart(ind);
             evstop = evstop(ind);
-            strt = find(ismember(dat.ts, evstart));
-            stp = find(ismember(dat.ts, evstop));
+            %ind= find_in_interval([evstart' evstop'], dat.ts);
+            [strt] =find (ismembertol(dat.ts, evstart));
+            [stp] =find (ismembertol(dat.ts, evstop));
             
-            for p = 1:length(evstart)
-                %     plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');
-                plot((dat.ts(evstart(p):evstop(p))),dat.csc(evstart(p):evstop(p)),'b');
+            for p = 1:length(strt)
+                plot((dat.ts(strt(p):stp(p))), dat.csc(strt(p):stp(p)),'b');
             end
             
         end
     end
+    %,1/dat.fs/2
+   
   
     %line(([[ev.tsabsmax]' [ev.tsabsmax]']'-dat.ts(1))./60, repmat([0 1000],length([ev.tsabsmax]),1)' ,'color','r');
     hold off
@@ -131,10 +139,10 @@ if opt.plt
     
     legend({'# events', 'Amplitude','Lengths','Frequency'},'FontSize',7,...
             'position',[  0.759  0.761        0.171     0.079])  
-    xlabel('Time(sec)')
+    xlabel('Time (s)')
     ylabel('z-score')
     set(h2,'TickDir','out');
-    set(h2, 'position',[0.13    0.49  0.775  0.124], 'ylim',[-3 3]);
+    set(h2, 'position',[0.13    0.49  0.775  0.124], 'ylim',[-1 6]);
     linkaxes([h1 h2],'x')
     
    

@@ -1,51 +1,72 @@
 function [noise,dat]=sw_simple_noise_rejection(varargin)
 % %sleepwalker help---------------------------------------------------------
-%  [noise]=sw_simple_noise_rejection(dat, nthreshold, view)
+% sw_simple_noise rejection accepts different input argument combinations
+
 %  sleepwalker simple noise rejection
-%  detct extreme value sbased on squared - zscored signal
+%  detect extreme values  in signal based on squared - zscored signal
+% case 1  switch off
+
 %  inputs: dat = data structure
 %           nthreshold = noise threshold (as squared
 %           view = flag for reviewing detected noise manually [0/1]
-%
+%  example: [noise]=sw_simple_noise_rejection(dat, nthreshold, view)      
 %  outputs:
 %
 %(c) Ullrich Bartsch, University of Bristol 2014
 % ubartsch(at)gmail.com
-% changelog
+
+% -brief changelog-
 % added windows around putative noise events 12/10/16, UB
+% added off option and efautl values 14/05/18, UB
 
 % %------------------------------------------------------------------------
+%default noise threshold
+nthreshold = 25; % 25 SD of the input signal
+%deafault time windwo to exclude around each noise detection 
+win= 0.25; % in seconds
 
- fprintf('\n   sleepwalker noise rejection \n')
 
+fprintf('\n   > sleepwalker noise rejection \n')
+if strcmp(varargin{2}, 'off')
+         sprintf('\n %s \n', '     noise rejection turned off! ' )
+         dat=varargin{1}; 
+         noise.ind=[];
+else
+
+    
+ 
 if nargin<1
    eval  ( [ 'help sw_simple_noise_rejection' ]) 
-   error ( '\n   sleepwalker error  \n   Check the .m-file header for help!' )
+   error ( '\n   sleepwalker error  \n  Not enough inputs! \n Check the .m-file header for help!' )
    
 elseif nargin==1
     dat=varargin{1};% data structure provided
-    win=0.25;
-    nthreshold=25;  % set noise theshold in SD of squared broadband signal
     view=0;         % set no manual review
     fprintf('    > using standard values: threshold = %g,  no manual review. \n', nthreshold) 
+
+    
 elseif nargin==2
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
     fprintf('    > using custom value: threshold = %g,  no manual review. \n', nthreshold) 
     view=0;         % set no manual review
-    win=0.25;
+    
 elseif nargin==3
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
     view=varargin{3}; 
-    win=0.25;
     fprintf('    > using custom value: threshold= %g,  manual review=  %d \n', nthreshold, view) 
+    
 elseif nargin==4
-    dat=varargin{1}; % data structure
-    nthreshold=varargin{2}; % threshold provided
-    view=varargin{3}; 
-    win=varargin{4};
-    fprintf('    > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, view, win) 
+    
+        dat=varargin{1}; % data structure
+        nthreshold=varargin{2}; % threshold provided
+        view=varargin{3}; 
+        win=varargin{4};
+        fprintf('    > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, view, win) 
+
+
+   
 
 else
     eval  ( [ 'help run_ripple_LFP' ])
@@ -61,6 +82,7 @@ nstarti = find (zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
 nstopi = find  (zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold );
 
 nswin=round(win*dat.fs);
+
 if ~isempty(nstarti)
 %%
 for i=1:length(nstarti)
@@ -137,7 +159,7 @@ if ~isempty(nstart2)
         end
 
 
-        fprintf('    > %d noise episodes included \n',  length(noise) )
+        fprintf('    > %d noise episodes excluded \n',  length(noise) )
         fh=figure(2);
         set(gcf,'position',[19         734        1100         253], 'name', 'Simple noise rejection')
         plot(dat.ts,dat.csc,'k')
@@ -154,13 +176,8 @@ if ~isempty(nstart2)
         
         %% experimental:
         % set noise epochs to zero in signal 
-        
-        
-        
         %dat.csc(noiseindall)=0;
         % not good sets off the filters, ICA , & subtract noise component? ?
-        
-        
         
 %%        
 %         for j=1:length(nstarti)
@@ -191,5 +208,6 @@ end
 %     plot(
 
 
-
+    
+end
 

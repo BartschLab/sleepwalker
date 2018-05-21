@@ -20,7 +20,7 @@ function [dat,opt ]= sw_get_env(dat,opt)
 % prepare data
 warning off all 
 if isfield(opt,'pat')
-    fn0= [opt.pat opt.fn  '_' opt.detect '.mat']; 
+    fn0= [opt.pat opt.fn  '_' opt.detect '_bandpass.mat']; 
 else
     fn0='';
 end
@@ -51,14 +51,15 @@ else
     waitbar(3/4,mh,msg0) ;drawnow;
     %sw_zscore(x,dim,mask,sigma)
     dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
+    
+    % zscore
     [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f,1,[opt.noise.ind]);
-
     
      
     %% only for fast oscillations
     if opt.filterband(1)> 5 
-         %  rectify
-         [dat]=sw_rectify_csc(dat,0,[opt.noise.ind],[]);
+       %  rectify
+       [dat]=sw_rectify_csc(dat,0,[opt.noise.ind],[]);
       
         %spline fit peaks of zscored rectified signal: dat.rz
         [mx,ind] = findpeaks(dat.rz); 
@@ -68,7 +69,7 @@ else
             dat.env=moving_average(dat.env,opt.smoothenv(2)*cFs);
         end
         
-         %%% or get envelope via hilbert
+         %%% or get envelope via hilbert transform
          % hilbert ransform
          % hh=abs(hilbert(cscx.z));
         
@@ -79,13 +80,13 @@ else
     
     end
     waitbar(4/4,mh,msg0); drawnow;
-    
-    
+        
     if opt.save
         save (fn0, 'dat', 'opt' );
         waitbar(1,mh,['Saved filtered data to ' fn0 ]);
         drawnow;
     end
+
     
     
 end

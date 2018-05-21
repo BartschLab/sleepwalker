@@ -48,7 +48,7 @@ opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'filterband',[0.5 4];     % bandpass filter edges
             'plt',       1;           % generate summary figure and print pdf [0|1]
             'pltwin'     1;
-            'startind',  50;
+            'startind',  1;
             'localwin',  0.5;         % window to find beginning and end of event with local threshold
             'minlen',    0.25;        % min length of slow wave/delta in sec
             'maxlen',    3;           % max length of slow wave/delta in sec
