@@ -28,7 +28,7 @@ win= 0.25; % in seconds
 
 fprintf('\n   > sleepwalker noise rejection \n')
 if strcmp(varargin{2}, 'off')
-         sprintf('\n %s \n', '     noise rejection turned off! ' )
+         fprintf('%s \n', '     noise rejection turned off! ' )
          dat=varargin{1}; 
          noise.ind=[];
 else

@@ -136,6 +136,10 @@ switch opt.ext
         dat.info.recordingstart=datestr(ts0);
         dat.info.accessed=datestr(now);
         
+        % set alway load and process original data, because of multiple
+        % channels in one file
+        opt.load=1;
+        
 %%     add further custom load functions here, examples:
 %             case 'abf'    
 %                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
