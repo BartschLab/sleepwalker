@@ -20,7 +20,7 @@ opts.detect='spindle';
 %% run delta detection
 optd=[];
 optd.detect='delta';
-[optd,del,opt,dstats,dfh] = sw_run_delta_LFP(pathfile);
+[optd,del,dstats,dfh] = sw_run_delta_LFP(pathfile);
 
 
 
