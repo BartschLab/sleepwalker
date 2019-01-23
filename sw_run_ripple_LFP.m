@@ -136,6 +136,7 @@ dat= sw_filter_lfp (dat, opt);
 %% run detection
 [rip]=sw_detect_ripple(dat,opt);
 
+
 [stats]=sw_get_stats(dat,rip,opt);
 % basic analysis & figure
 %[fig] = sw_analyse(rip);

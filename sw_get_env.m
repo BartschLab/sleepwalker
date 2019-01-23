@@ -29,8 +29,8 @@ msg0=['Calculating the envelope...'] ;
 mh = waitbar(0,msg0,'name', [opt.detect ' detection 0.2 beta']);
 
 % load saved rectified data?
-if opt.load && exist(fn0,'file') ==2
-    
+if opt.load && exist(fn0,'file') ==2 && ~strcmp(opt.ext,'.edf')
+    warning ( 'Caution: Loading previously filtered data!')
     msg0=['Loading ' fn0] ;
     waitbar(0.5,mh,msg0,'name', [opt.detect ' detection 0.2 beta']);
     load (fn0,'dat');

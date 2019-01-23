@@ -47,7 +47,7 @@ if ischar(opt)
     end
   
 end
-
+if ~strcmp (opt.pat(end), filesep), opt.pat =[ opt.pat filesep]; end
 
 switch opt.ext 
     
@@ -105,26 +105,34 @@ switch opt.ext
         
         
     case '.edf'
+        % set always load to process original data, because of multiple
+        % channels in one file
+        opt.load=1;
+        
+        
         % using edfread by Brett Shoelson
         % https://uk.mathworks.com/matlabcentral/fileexchange/31900-edfread?s_tid=mwa_osa_a
         
         % use targetsignals option to read one channel of choice
         %[...] = edfread(...,'targetSignals',targetSignals)
         
+        
         if isfield (opt, 'edf_ch')
             chno=opt.edf_ch;
+             disp ( ['    sw_load_LFP > EDF channel number set. Loading channel #' num2str(chno) '!'])
         else
-            warning ( 'No edf channel number definded! Loading channel #1!')
+            disp ( '    sw_load_LFP > No edf channel number set. Loading channel #1!')
             chno=1;
         end
+        %[hd,csc]=edfread([opt.pat opt.fn opt.ext]);
         [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
         
         %-------------------------------------------
         %data specific amplitude conversion factor!!
-        conv=100;
+        conv=20000;
         %-------------------------------------------
         
-        dat.csc=dat.csc*conv;
+        dat.csc=dat.csc./conv*1e6;
         sd= strrep (header.startdate, '.','/');
         st= strrep (header.starttime, '.',':');
         ts0=datenum ([sd ' ' st], 'dd/mm/yy HH:MM:SS'); 
@@ -136,9 +144,14 @@ switch opt.ext
         dat.info.recordingstart=datestr(ts0);
         dat.info.accessed=datestr(now);
         
-        % set alway load and process original data, because of multiple
-        % channels in one file
-        opt.load=1;
+       
+        if isfield(opt,'ts') && ~isempty(opt.ts)
+            ind= find_in_interval (opt.ts, dat.ts);
+            dat.ts=dat.ts(ind);
+            dat.csc=dat.csc(ind);
+           
+        end
+        
         
 %%     add further custom load functions here, examples:
 %             case 'abf'    
@@ -148,13 +161,42 @@ switch opt.ext
 %                 dat.fs=round(1/si*1e6);
 %                 dat.ts=0:si:(length(d)*si)-1;
 %
-        if ~isempty(opt.ts)
-            ind= find_in_interval (opt.ts, dat.ts);
-            dat.ts=dat.ts(ind);
-            dat.csc=dat.csc(ind);
-           
-        end   
- 
+     
+        
+    case '.smrx'
+       %cedMLpath = 'C:\CEDS64ML';
+       %addpath( cedMLpath );
+       %setenv('CEDS64ML', 'C:\sleepwalker\CEDS64ML');
+
+       %assuming CED lib is installed and permanetly added to the Matlab path
+       cedlibpath = getenv('CEDS64ML');
+       addpath(cedlibpath);
+       % load ceds64int.dll
+       CEDS64LoadLib( cedlibpath );
+    
+    
+       fhand1 = CEDS64Open( [opt.pat  opt.fn opt.ext] ,1 );
+       maxTimeTicks = CEDS64ChanMaxTime( fhand1, 1 )+1;
+       [ nsamp, fVals, fTime ] = CEDS64ReadWaveF( fhand1, 1, 10000000, 0, maxTimeTicks );
+       
+       srate = 1.0/(CEDS64ChanDiv(fhand1, 1)*CEDS64TimeBase(fhand1));
+       
+%       [ ~,  units ] = CEDS64ChanTitle( fhand1, 1 )
+%       [ ~, dScale ] = CEDS64ChanScale( fhand1, 1 )
+%       [ ~,  dOffset ] = CEDS64ChanOffset( fhand1,1  )
+%       rate = CEDS64IdealRate( fhand1,1 );
+       
+       [ maxTimeSecs ] = CEDS64TicksToSecs( fhand1, maxTimeTicks );
+        
+       dat.csc = fVals.* 1e4 ;
+       dat.fs = srate;
+       dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+       
+
+       dat.info.fn=[ opt.fn opt.ext];
+       dat.info.accessed=datestr(now);
+
+       CEDS64CloseAll()
 
 end
 

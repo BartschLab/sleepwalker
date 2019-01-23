@@ -68,6 +68,7 @@ ylims=[-5 40];
 yraw=40;
 yfilt=30;
 
+rip=[];
 
 %% create a noise mask from very high sd epochs in raw data
 
@@ -524,6 +525,8 @@ if ~(opt.verbose || opt.verbosePlus)
         jj=0;
         rip=[];
         disp(['No ripples detected ! Check settings and or data!'])
+      
+        
     else
         disp(['Detected ' num2str(jj) ' ripples out of ' num2str(max_n) ' threshold crossings!  Thank you and good night!'])
       

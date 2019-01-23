@@ -47,7 +47,7 @@ opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'filetype',  'ncs';       % data type
             'filterband',[0.5 4];     % bandpass filter edges
             'plt',       1;           % generate summary figure and print pdf [0|1]
-            'pltwin'     1;
+            'pltwin' ,    1;
             'startind',  1;
             'localwin',  0.5;         % window to find beginning and end of event with local threshold
             'minlen',    0.25;        % min length of slow wave/delta in sec
@@ -62,7 +62,7 @@ opt0  =     {'detect',   'delta';     % detect slow wave/delta events
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'lenbin', 0:0.1:3;
-            'ampbin', 0:50:2000;
+            'ampbin', 0:25:1000;
             'freqbin', [0:0.2:5]};        
                  
 for i=1:length(opt0)

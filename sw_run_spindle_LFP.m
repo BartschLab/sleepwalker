@@ -56,7 +56,7 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'filetype',  'ncs';       % data type  eg opt.filetype='ncs';
             'filterband',[8 16];      % bandpass filter edges eg opt.filterband=[120 250];
             'plt',       1;           % generate summary figure and print pdf [0|1]
-            'pltwin'     1;
+            'pltwin',     1;
             'localwin',  1;        % window to find beginning and end of event with local threshold
             'startind',  1;
             'minlen',    0.25;        % min length of spindle in sec
@@ -71,7 +71,7 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'ts',        [];          % limit data to ts range 
             'noise',     [];         % empty field for noise struct, optional simple mask for noisy epochs 
             'lenbin', 0:0.1:3;    % bins for descriptive stats
-            'ampbin', 0:50:1000;
+            'ampbin', 0:25:500;
             'freqbin',6:0.25:18;};        
 
 
