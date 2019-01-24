@@ -433,7 +433,7 @@ while i<length(start_ind)-1
         
         
        % final manual check on detected events only 
-        if opt.verbosePlus; %verbosePlus = 1
+        if opt.verbosePlus %verbosePlus = 1
             str='0';
             
             while strcmp(str, '0')
@@ -450,7 +450,7 @@ while i<length(start_ind)-1
                 end
 
                 switch str
-                    case 's';
+                    case 's'
                         man(jj).seizure = 1;
                         man(jj).ripple = 0;
                         man(jj).noise= 0;

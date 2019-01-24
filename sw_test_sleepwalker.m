@@ -56,10 +56,10 @@ opts.localwin=  1;           % window to find beginning and end of event with lo
 opts.startind=  1;
 opts.minlen=    0.25;        % min length of spindle in sec
 opts.maxlen=    3;           % max length of spindle in sec
-opts.mingap=    0.25;        % min gap to seperate spindles
+opts.mingap=    0.5;        % min gap to seperate spindles
 opts.minamp=    25;          % min amplitude for spindle events in uV
 opts.maxamp=    1000;        % max amplitude for spindle events in uV
-opts.detectlim= 1.5;         % detection limit in signal sd
+opts.detectlim= 2.5;         % detection limit in signal sd
 opts.startendlim= 0.5;       % start/end limit for start/end times in signal sd
 opts.noiselim=   35;         % exclude all signal with sd >= noiselim  
 opts.smoothenv= [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]

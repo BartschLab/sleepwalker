@@ -105,9 +105,9 @@ switch opt.ext
         
         
     case '.edf'
-        % set always load to process original data, because of multiple
+        % set always load=0 to process original data, because of multiple
         % channels in one file
-        opt.load=1;
+        opt.load=0;
         
         
         % using edfread by Brett Shoelson
@@ -129,10 +129,13 @@ switch opt.ext
         
         %-------------------------------------------
         %data specific amplitude conversion factor!!
-        conv=20000;
+        %conv=20000;
+        
+        %conv=1; 
+        %dat.csc=dat.csc./conv*1e6;
         %-------------------------------------------
         
-        dat.csc=dat.csc./conv*1e6;
+       
         sd= strrep (header.startdate, '.','/');
         st= strrep (header.starttime, '.',':');
         ts0=datenum ([sd ' ' st], 'dd/mm/yy HH:MM:SS'); 

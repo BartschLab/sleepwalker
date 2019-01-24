@@ -19,7 +19,7 @@ if opt.plt
     set(fh,'name', [opt.detect  ' detection , summary of results'],'color','w','PaperPositionMode','auto', 'position',[100 100 600 800])
     subplot(5,2, 1:2)
     plot([0 1],[0 1],'w.');
-    set(gca, 'box', 'off', 'xcolor', 'w' , 'ycolor' ,'w','xlim',[0 1])%,...
+    set(gca, 'box', 'off', 'xcolor', 'w' , 'ycolor' ,'w','xlim',[0 1],'ylim',[-300 300])%,...
       %'xtick',[],'ytick',[],'outerposition',proppos);
     xpos=0.01; xpos2=0.5; xpos3=0.8;
     %xpos2=0.5;
@@ -70,7 +70,7 @@ if opt.plt
     
     %plot csc of events in blue (Julia)
     if isfield (ev, 'tsstart') && isfield (ev, 'tsstop')
-        if length(unique([ev.tsstart])) == length(unique([ev.tsstop]));
+        if length(unique([ev.tsstart])) == length(unique([ev.tsstop]))
             strt = find(ismember(dat.ts, unique([ev.tsstart])));
             stp = find(ismember(dat.ts, unique([ev.tsstop])));
             
@@ -82,7 +82,6 @@ if opt.plt
             %[~, ind0] = unique([ev.tsstop]);
             [~, ind] = unique([ev.tsstop]);
             %ind = union (ind0,ind1);
-            
             evstart = [ev.tsstart];
             evstop = [ev.tsstop];
               
@@ -98,7 +97,6 @@ if opt.plt
             
         end
     end
-    %,1/dat.fs/2
    
   
     %line(([[ev.tsabsmax]' [ev.tsabsmax]']'-dat.ts(1))./60, repmat([0 1000],length([ev.tsabsmax]),1)' ,'color','r');
@@ -153,9 +151,9 @@ if opt.plt
     title('Wave triggered average')
     switch opt.detect
         case 'ripple'
-            axis([-0.025 0.025 -500 500]);
+            axis([-0.025 0.025 -100 100]);
         case 'spindle'
-            axis([-0.5 0.5 -500 500]);
+            axis([-0.5 0.5 -100 100]);
         case 'delta'
             ly=min(stats.sta_s)+(min(stats.sta_s)/100*20);
             hy=max(stats.sta_s)+(max(stats.sta_s)/100*20);

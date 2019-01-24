@@ -59,16 +59,17 @@ ylims=[0 45];
 yraw=35;
 yfilt=20;
 
+% candiadate threshold crossings:
 start_ind=find(dat.env(1:end-1)<opt.detectlim & dat.env(2:end)>opt.detectlim);
 stop_ind=find(dat.env(1:end-1)>opt.detectlim & dat.env(2:end)<opt.detectlim);
 
 % ignore starts without matching stops 
-while stop_ind(1)< start_ind(1);
+while stop_ind(1)< start_ind(1)
     stop_ind(1)=[];
-end;
-while start_ind(end)>stop_ind(end);
+end
+while start_ind(end)>stop_ind(end)
     start_ind(end)=[];
-end;
+end
 
 
 % ignore events within noise epochs:
@@ -86,6 +87,7 @@ if ~isempty(opt.noise)
 end
 
 
+% walk through each detection in verbose mode:
 %opt.verbose=1;
 if (opt.verbose || opt.verbosePlus)
     
@@ -137,7 +139,7 @@ end
 
 max_n=length(start_ind);
 
-%non update message:
+%progress bar:
 if ~(opt.verbose || opt.verbosePlus)
    % mh=waitbar(0,['Found ' num2str(max_n) ' threshold crossings! Computing spindle properties now!']);
     pause(0.25)
@@ -150,15 +152,17 @@ end
 % for every detection check for surrounding events
 j=1;
 ispin=1;
-%spindle=[];
+%spin=[];
 
 % manualDetectIdx=1;
 % all_detect.dat=dat;
 % all_detect.opt=opt;
 
+
+%% main detection loop 
 while i<length(start_ind)-1
           
-    
+    % set to candidate event 
     if (opt.verbose || opt.verbosePlus)
         fprintf (['   > #%g:  tstart %g, tstop %g , length %g \n'] ,i,  dat.ts(start_ind(i)), dat.ts(stop_ind(i)), (dat.ts(stop_ind(i))-dat.ts(start_ind(i))) );
         %disp( ['  length:' num2str(spin_len)  '  gap: ' num2str(spin_gap)  '  amp: '  num2str(spin_mx) ]);
@@ -181,8 +185,10 @@ while i<length(start_ind)-1
     dtspin=dat.ts(stop_ind(i))-dat.ts(start_ind(i)); %lentgh
     tgap=dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii)); %gap to next event
     
+    % check properties of candiadte event: start with length(duration)
     
-    if ( dtspin>=opt.minlen ) % event is longer than min length
+    % event is longer than min length
+    if ( dtspin>=opt.minlen ) 
         tmp(1)=start_ind(i);
         tmp(2)=stop_ind(i);
         if (opt.verbose || opt.verbosePlus); fprintf( '   %2.2f  > min length  \n' , dtspin); end
@@ -205,10 +211,10 @@ while i<length(start_ind)-1
         
         i=i+ii+1;
         j=j+1;
-        detect=1;% keep for later
+        detect=1;% sucess
         
-        
-    elseif (dtspin < opt.minlen) && (tgap <= opt.mingap) && (i+ii+1 <= max_n) % event is too short but next event is close by
+    % event is too short but next event is close by    
+    elseif (dtspin < opt.minlen) && (tgap <= opt.mingap) && (i+ii+1 <= max_n) 
         if (opt.verbose || opt.verbosePlus) ;  fprintf( [ '   > spindle length < minlen  but %2.2f <  min gap \n' ], tgap); end
         tmp(1)=start_ind(i);
         tmp(2)=stop_ind(i);
@@ -236,7 +242,8 @@ while i<length(start_ind)-1
             %tmp=[];
             i=i+ii+1;
         end
-        
+    
+    % too short 
     else
         if (opt.verbose || opt.verbosePlus);  disp(['   >  #' num2str(i) ' no detection']); end
         i=i+1;
@@ -244,16 +251,14 @@ while i<length(start_ind)-1
     end
     
     
-    
-    
-    %calc some properties
+    %calc some preliminary properties
     spin_len=dat.ts(tmp(2)) - dat.ts(tmp(1));
     %spin_gap=dat.ts(start_ind(i+1))-dat.ts(stop_ind(i));
     spin_mx= max( dat.fz(tmp(1) : tmp(2)) )*dat.fzstd;
     spin_mn= min( dat.fz(tmp(1) : tmp(2)) )*dat.fzstd;
     spin_amp=sqrt( (spin_mx - spin_mn) )^2 ;
     
-    %spin_freq=1/mean(diff(dat.ts(indallmax)));
+    
     if detect
         nabove= length(find(dat.env(tmp(1):tmp(2))> opt.detectlim-opt.startendlim) );
         totlen=  length( dat.env(tmp(1):tmp(2)) );
@@ -262,26 +267,22 @@ while i<length(start_ind)-1
         end
     end
     
-    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    %    using noise rejection
-    %ispin=j-1;
-    
-     % check if other criteria apply
+    % check if other criteria apply
     if detect ...
             && (spin_amp < opt.maxamp) ...
             && (spin_len > opt.minlen) ...
             && (spin_len < opt.maxlen) ... % && (spin_freq > 6)...
-            && (spin_amp > opt.minamp)... %added by Julia 27.1.16
+            && (spin_amp > opt.minamp)... % 
             &&  (nabove/totlen) >= 0.5...
-            &&  ~any(ismember(tmp(1):tmp(2),[opt.noise.ind]))  %Uncomment if
-    
-    %% make into function?
-    %apply local threshold for start & stop times changed from nsamples to time window
-    % we look for a local threshold with the mingap timewindow
+            &&  ~any(ismember(tmp(1):tmp(2),[opt.noise.ind])) 
+         
+    % apply local threshold for start & stop times changed from nsamples to time window  % make into function?
+    % we look for a local threshold within the local time window
     nlook=dat.fs*opt.localwin;
     
     %start time
-    if tmp(1)>nlook
+    if tmp(1)>nlook %make sure we are nlook away from beginning of file
+        
         % start stop crossing or local min
         k1=find( dat.env(tmp(1)-nlook : tmp(1)-1)<opt.startendlim &  dat.env(tmp(1)-(nlook-1):tmp(1))>opt.startendlim, 1,'last' );
     else
@@ -296,13 +297,12 @@ while i<length(start_ind)-1
     
     
     % stop time
-    if tmp(2)<length(dat.env)-nlook;
+    if tmp(2)<length(dat.env)-nlook
         k2=find( dat.env(tmp(2):tmp(2)+nlook-1)>opt.startendlim &  dat.env(tmp(2)+1:tmp(2)+nlook)<opt.startendlim ,1,'first');
     else
         k2=[];
     end
-    
-    
+        
     if ~isempty(k2)
         tmp2(2)=min(k2)-1+tmp(2);
     else
@@ -318,10 +318,25 @@ while i<length(start_ind)-1
     %disp([k1 k2]);
     
     % check if new start/stop times do not include other detections
-    if detect && exist('spindle','var') && any (dat.ts(tmp(1)) > [spin.tsstart] &  dat.ts(tmp(1)) < [spin.tsstop] )
-        disp('  > spindle overlap')
+    if detect && exist('spin','var')... 
+        && any (dat.ts(tmp(1)) > [spin.tsstart] &  dat.ts(tmp(1)) < [spin.tsstop] )
+        
+        t0=dat.ts(tmp(1));
+        t1=dat.ts(tmp(2));
+        
+        tmp_start=[spin.tsstart] ;
+        tmp_stop=[spin.tsstop] ;
+        
+        disp('  > spindle overlap: merging start and stop times')
+        tmp(1)=find(dat.ts>=tmp_start(end),1,'first');
+       
+        
+        
+        ispin=ispin-1;
+        %detect=0;
     end
-    
+       
+          
    
     
     %% get final event properties!!
@@ -416,7 +431,7 @@ while i<length(start_ind)-1
        
        % final manual check on detected events only
         pause
-        if opt.verbosePlus; %verbosePlus = 1
+        if opt.verbosePlus %verbosePlus = 1
             str='0';
             
             while strcmp(str, '0')
@@ -433,7 +448,7 @@ while i<length(start_ind)-1
                 end
 
                 switch str
-                    case 'z';
+                    case 'z'
                         man(ispin).seizure = 1;
                         man(ispin).spindle = 0;
                         man(ispin).noise= 0;
