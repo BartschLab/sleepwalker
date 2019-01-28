@@ -34,7 +34,7 @@ optd.ampbin= 0:25:1000;      % amplitude
 optd.freqbin=0:0.2:5;        % frequency 
                  
 %run
-[optd,del,dstats,dfh] = sw_run_delta_LFP(path_file);
+[optd,delta,dstats,dfh] = sw_run_delta_LFP(path_file);
 
 
 
@@ -56,7 +56,7 @@ opts.localwin=  1;           % window to find beginning and end of event with lo
 opts.startind=  1;
 opts.minlen=    0.25;        % min length of spindle in sec
 opts.maxlen=    3;           % max length of spindle in sec
-opts.mingap=    0.5;        % min gap to seperate spindles
+opts.mingap=    0.5;         % min gap to seperate spindles
 opts.minamp=    25;          % min amplitude for spindle events in uV
 opts.maxamp=    1000;        % max amplitude for spindle events in uV
 opts.detectlim= 2.5;         % detection limit in signal sd
@@ -71,7 +71,7 @@ opts.freqbin=6:0.25:18;      % frequency
 
 
 % run
-[opts, spin, sstats, sfh] = sw_run_spindle_LFP(path_file,opts);
+[opts, spindle, sstats, sfh] = sw_run_spindle_LFP(path_file,opts);
 
 
 
@@ -108,7 +108,7 @@ optr.freqbin= 100:2.5:250;   % frequency
 
 
 % run 
-[optr, rip, rstats, rfh] = sw_run_ripple_LFP(path_file,optr);
+[optr, ripple, rstats, rfh] = sw_run_ripple_LFP(path_file,optr);
 
 
 
