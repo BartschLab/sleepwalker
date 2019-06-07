@@ -200,6 +200,18 @@ switch opt.ext
        dat.info.accessed=datestr(now);
 
        CEDS64CloseAll()
+       
+       
+    case 'plx' % plx data from lilly, dat should have fields with hsno, chno
+
+        if isfield(dat,'ts')
+            
+          [dat.csc, dat.ts,dat.fs] = load_Plx_TBSI_lfp([dat.pat dat.fn dat.ext], dat.ch, dat.hs ,2000,dat.ts(1),dat.ts(2));
+          dat.info=[];
+        else
+           [dat.csc, dat.ts,dat.fs] = load_Plx_TBSI_lfp([dat.pat dat.fn dat.ext], dat.ch, dat.hs ,2000);
+            dat.info=[];
+        end
 
 end
 
