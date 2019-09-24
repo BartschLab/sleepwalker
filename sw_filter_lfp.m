@@ -26,10 +26,7 @@ if isfield (dat,'info')  % widepass
 
         if opt.save  % save filtered data to mat file for faster re-loading
             % 
-            disp ([ '   sw > saving wide bandpass filtered data to: '])
-            disp (opt.pat)
-            disp ([ dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'])
-            
+            disp ([ '   sw > saving wide bandpass filtered data to: ' dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat' ])
             save([ opt.pat dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'],'dat')
         end
     end
