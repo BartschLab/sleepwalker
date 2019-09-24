@@ -34,7 +34,9 @@
 
 function append_pdfs(varargin)
 % Are we appending or creating a new file
-append = exist(varargin{1}, 'file') == 2;
+%append = exist(varargin{1}, 'file') == 2;
+
+
 if append
     output = [tempname '.pdf'];
 else
