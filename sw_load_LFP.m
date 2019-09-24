@@ -104,7 +104,7 @@ switch opt.ext
         dat.info.accessed=datestr(now);
         
         
-    case '.edf'
+    case '.edf'  %% mouse edf files 
         % set always load=0 to process original data, because of multiple
         % channels in one file
         opt.load=0;
