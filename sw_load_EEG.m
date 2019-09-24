@@ -1,0 +1,158 @@
+function [dat] = sw_load_LFP (opt)
+% [dat] = detect_load_LFP (opt)
+%--------------------------------------------------------------------------
+% function to load LFP data 
+% add custom load routines as needed
+% 
+% inputs:  1)   structure opt with fields
+%             opt.pat :  path to data file in string
+%                         eg opt.pat='C:\data\';
+%             opt.fn  :  filename as string 
+%                         eg opt.fn='csc1';
+%             opt.ext :  extension of file as string
+%                         eg opt.ext='ncs';
+%         
+%         structure opt with fields (for Neuralynx data only):
+%             opt.ts   :  pair of timestamps for limiting data load to time range 
+%                         eg opt.ts=[1.36e6 2.34e6];
+%
+%             opt.filetype: string with file type indicator
+%                          eg opt.filetype='ncs';
+%                      
+% outputs: 1) structure with fields
+%             dat.csc  :   continuoulsy sampled channel data (signal)
+%             dat.ts   :   time stamps for each csc sample
+%             dat.fs   :   sampling frequency
+%             (optional)
+%             dat.info :   meta info on data
+%
+% (c) Ullrich Bartsch, University of Bristol 2014
+% ubartsch(at)gmail.com
+
+%% --------------------------------------------------------------------------
+% if ~isfield(opt,'filetype') ||  isempty(opt.filetype)
+%     error('   sw_detect_load_LFP  > opt has not field filetype or field is empty!')
+% end
+
+% possibiltiy to give whole file path in dn
+if ischar(opt)
+     dn=opt;opt=[];
+    [dn0,fn0,ext0] = fileparts(dn);
+    
+    if ~isempty(ext0)
+        opt.pat=[dn0 filesep];
+        opt.fn=fn0;
+        opt.ext=ext0;
+        opt.ts=[];
+    end
+  
+end
+if ~strcmp (opt.pat(end), filesep), opt.pat =[ opt.pat filesep]; end
+
+switch opt.ext 
+      
+        
+    case '.edf'  %% human edf files 
+        % set always load=0 to process original data, because of multiple
+        % channels in one file
+        % opt.load=0;
+   
+             
+       
+        
+%         if isfield (opt, 'edf_ch')
+%           
+%         else
+%             disp ( '    sw_load_EEG > No edf channel number set. Loading channel #1!')
+%             chno=1;
+%         end
+        %[hd,csc]=edfread([opt.pat opt.fn opt.ext]);
+        
+  
+            
+       if isfield (opt, 'edf_ch') % load  channel selection
+            chno=opt.edf_ch; 
+            EDF = sopen([opt.pat opt.fn opt.ext], 'r');
+            [data, hdr] = sread(EDF, Inf);
+            dat.csc = data';   
+            % remove annotations 
+            dat.csc(end,:)=[];
+            
+            %strcmp chnlist 
+            dat.ch_list    =  cellstr(EDF.Label);
+           
+             
+             for i=1:length(opt.edf_ch)
+                 if any( strcmp ( opt.edf_ch{i}, dat.ch_list))
+                     k(i) = find (strcmp( opt.edf_ch{i}, dat.ch_list ) )
+                     
+                 end
+             end
+             dat.csc=dat.csc(k,:);
+             dat.fs=hdr.SampleRate;
+             dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+             
+            
+        else
+            %[header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
+            
+            fprintf('Reading EDF format using BIOSIG...\n');
+            
+              EDF = sopen([opt.pat opt.fn opt.ext], 'r');
+             [data, hdr] = sread(EDF, Inf);
+             dat.csc = data';    
+             
+             % get channel list only 
+             dat.ch_list    =  cellstr(EDF.Label);
+           
+             %delete data 
+             % data=[]; 
+       end
+        
+        dat.csc(end,:)=[];
+        dat.ch_list(end)=[];
+        
+        dat.fs=hdr.SampleRate;
+        dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+        
+        dat.info.fn=[  opt.fn opt.ext];
+        dat.info.recordingstart=datestr(hdr.T0);
+        dat.info.accessed=datestr(now);
+        
+       
+        if isfield(opt,'ts') && ~isempty(opt.ts)
+            ind= find_in_interval (opt.ts, dat.ts);
+            dat.ts=dat.ts(ind);
+            dat.csc=dat.csc(ind);
+           
+        end
+        
+        
+%%     add further custom load functions here, examples:
+%             case 'abf'    
+%                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
+%                 [d,si]=abfload([opt.pat  opt.fn opt.ext]);
+%                 dat.csc=d;
+%                 dat.fs=round(1/si*1e6);
+%                 dat.ts=0:si:(length(d)*si)-1;
+%
+     
+        
+   
+end
+
+%% check for correct orientation of data: we want row vectors
+s=size(dat.csc);
+if s(1)>s(2)
+   dat.csc=dat.csc';
+end    
+
+s=size(dat.ts);
+if s(1)>s(2)
+   dat.ts=dat.ts';
+end
+
+
+disp(['    sw_load_LFP > loaded ' dat.info.fn   '!'])
+  
+

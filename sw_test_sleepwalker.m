@@ -4,9 +4,15 @@
 %% data file location:
 path_file='data/csc_PrL_rest.ncs';
 
+% global settings
+
+opt.signaltype=      'lfp';         %detect sleep events in lfp;
+
 %% delta detection
 % settings
 optd=[];
+optd=opt;
+
 optd.detect=   'delta';      % detect slow wave/delta events
 optd.verbose=   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
 optd.again=     0;           % do data filtering, rectifcation and zscoring again
@@ -41,6 +47,7 @@ optd.freqbin=0:0.2:5;        % frequency
 %% spindle detection
 % settings
 opts=[];
+opts=opt;
 opts.detect=   'spindle';    % detect spindles
 opts.verbose=   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
 opts.verbosePlus= 0;         % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
@@ -80,6 +87,8 @@ path_file='data/csc_CA1_rest.ncs';
 
 % settings
 optr=[];
+optr=opt;
+
 optr.detect =    'ripple';   % detect ripples
 optroptr.verbose=   0;       % verbose on|off [0|1]; eg: opt.verbose=0;
 optroptr.verbosePlus=   0;   % verbose Plus = manual check on|off [0|1]; eg: opt.verbosePlus=0 #==off;
