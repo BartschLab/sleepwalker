@@ -1,7 +1,7 @@
 function [dat,opt ]= sw_get_env(dat,opt)
 % [env ]= detect_get_env(dat,opt)
 %--------------------------------------------------------------------------
-% function calculate the envelope (~power) from a filtered signal
+% function to filter and calculate the envelope (~power) from signal
 % 
 % inputs:  1) structure with fields
 %             dat.csc  :   continuoulsy sampled channel data (signal)
@@ -19,29 +19,39 @@ function [dat,opt ]= sw_get_env(dat,opt)
 
 % prepare data
 warning off all 
+
 if isfield(opt,'pat')
-    fn0= [opt.pat opt.fn  '_' opt.detect '_bandpass.mat']; 
+    
+     if isfield (dat, 'ch_list')
+            fn0= [opt.pat opt.fn  '_' dat.ch_list{1} '_' opt.detect '_bandpass.mat']; 
+    
+     else
+            fn0= [opt.pat opt.fn  '_' opt.detect '_bandpass.mat']; 
+     end
+    
 else
     fn0='';
 end
 
-msg0=['Calculating the envelope...'] ;
+msg0=['Getting envelope...'] ;
 mh = waitbar(0,msg0,'name', [opt.detect ' detection 0.2 beta']);
 
 % load saved rectified data?
 if opt.load && exist(fn0,'file') ==2 && ~strcmp(opt.ext,'.edf')
     warning ( 'Caution: Loading previously filtered data!')
-    msg0=['Loading ' fn0] ;
+    msg0=['Loading previously saved envelope from: ' fn0] ;
     waitbar(0.5,mh,msg0,'name', [opt.detect ' detection 0.2 beta']);
     load (fn0,'dat');
     waitbar(1,mh,'Done');
 else
-    
-    %% zscore signal for displaying only
+    msg0='Calculating envelope from raw data...';
+
+    %% zscore raw signal for displaying only
     waitbar(2/4,mh,msg0); drawnow;
     
     % dat.csc([opt.noise.ind])=NaN;
-    [dat.z, dat.std]=zscore(dat.csc); 
+    [dat.z, dat.std]=zscore(dat.csc,2); 
+
 %         plot(dat.ts,dat.csc)
 %         hold on
 %         plot(dat.ts([opt.noise.ind]), dat.csc([opt.noise.ind]),'.r');
@@ -50,11 +60,17 @@ else
     %% filter
     waitbar(3/4,mh,msg0) ;drawnow;
     %sw_zscore(x,dim,mask,sigma)
-    dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
     
-    % zscore
-    [dat.fz,dat.fzmean, dat.fzstd] =sw_zscore(dat.f,1,[opt.noise.ind]);
+    dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2));%filter
     
+    %dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
+    
+    % zscore filtered signal for analysis
+    dat.fz=[];
+    for i=1:size(dat.f,1)
+        
+        [dat.fz(i,:), dat.fzmean(i), dat.fzstd(i)] =sw_zscore(dat.f(i,:),2,[opt.noise.ind]);
+    end
      
     %% only for fast oscillations
     if opt.filterband(1)> 5 
@@ -74,7 +90,7 @@ else
          % hh=abs(hilbert(cscx.z));
         
     else
-        % direct peak detection for slow events
+        % direct peak detection for slow oscillations
         
         dat.env=dat.fz;
     
@@ -82,6 +98,7 @@ else
     waitbar(4/4,mh,msg0); drawnow;
         
     if opt.save
+        
         save (fn0, 'dat', 'opt' );
         waitbar(1,mh,['Saved filtered data to ' fn0 ]);
         drawnow;
