@@ -1,5 +1,5 @@
 function [opt, spin, stats, fh] = sw_run_spindle_LFP(varargin)
-% [rip] = sw_run_spindle_LFP(dat, opt)
+% [spindle] = sw_run_spindle_LFP(dat, opt)
 % top level function to perform ripple detection 
 % inputs: 
 %        dat  - data input which can be either
