@@ -87,4 +87,16 @@ end
 stats.TimeinMins = num2str((length(dat.ts)-noiseLength)/dat.fs/60);
 
 %Save stats
-save ([opt.pat opt.fn '_' opt.detect '_stats.mat'], 'ev' , 'opt', 'stats');
+%save ([opt.pat opt.fn '_' opt.detect '_stats.mat'], 'ev' , 'opt', 'stats');
+% 
+% if  isfield (dat, 'ch_list')
+%      fnsv= [opt.pat opt.fn '_' dat.ch_list{1} '_' opt.detect  '_stats.mat'];
+%      save(fnsv, 'ev' , 'opt', 'stats');
+% 
+%  else
+%      fnsv=[opt.pat opt.fn '_' opt.detect '_stats.mat'];
+%      save (fnsv,'ev' , 'opt', 'stats')
+%  end
+% 
+%  disp(['  > created '  fnsv])
+
