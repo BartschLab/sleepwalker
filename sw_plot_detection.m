@@ -1,12 +1,13 @@
-function [fh]= sw_plot_detection(dat,ev, stats,opt)
+function [fh,fnprnt]= sw_plot_detection(dat,ev, stats,opt)
 % funtion to plot a summary of detection results and save as pdf
 
-%% Get the length of the noise and discard it when computing the total duration
-%and the frequency of spindles per seconds
+%%
 if isfield(ev,'auto')
     ev=ev.auto;
 end
 
+% Get the length of noise epochs and discard it when computing the total duration
+% and the frequency of spindles per seconds
 noiseLength=0;
 for k=1:length(opt.noise)
     noiseLength=noiseLength+length(opt.noise(k).ind);
@@ -21,23 +22,29 @@ if opt.plt
     plot([0 1],[0 1],'w.');
     set(gca, 'box', 'off', 'xcolor', 'w' , 'ycolor' ,'w','xlim',[0 1],'ylim',[-300 300])%,...
       %'xtick',[],'ytick',[],'outerposition',proppos);
-    xpos=0.01; xpos2=0.5; xpos3=0.8;
+    xpos=0.01; xpos2=0.5; %xpos3=0.8;
     %xpos2=0.5;
+    
     fontnm='FixedWidth';
-    text(xpos,1.3,  opt.detect , 'fontsize',14,'FontName',fontnm,'interpreter','none')
+    %'delta'
+    text(xpos,1.4,  opt.detect , 'fontsize',14,'FontName',fontnm,'interpreter','none', 'units','normalized')
+    % file name
     if isfield(dat,'info');
-    text(xpos,1, [ opt.fn opt.ext ], 'fontsize',8,'FontName',fontnm, 'interpreter','none')
+        text(xpos,1.2, [ opt.fn opt.ext ], 'fontsize',10,'FontName',fontnm, 'interpreter','none', 'units','normalized')
     end
+    if isfield(dat,'ch_list');
+        text(xpos2,1.2, [ ' channel: ' dat.ch_list{1} ], 'fontsize',10,'FontName',fontnm, 'interpreter','none', 'units','normalized')
+    end
+    
    
-    text(xpos,0.8, ['Detected: ' num2str(size(ev,2)) ' ' opt.detect ' events in ' num2str((length(dat.ts)-noiseLength)/dat.fs/60)...
-                     ' mins   = ' num2str(size(ev,2)/((length(dat.ts)-noiseLength)/dat.fs)) ' Hz ' ], 'fontsize',10,'FontName',fontnm ,'interpreter','none')
+    text(xpos,1, ['Detected: ' num2str(size(ev,2)) ' ' opt.detect ' events in ' num2str((length(dat.ts)-noiseLength)/dat.fs/60)...
+                     ' mins   = ' num2str(size(ev,2)/((length(dat.ts)-noiseLength)/dat.fs)) ' Hz ' ], 'fontsize',10,'FontName',fontnm ,'interpreter','none',  'units','normalized')
+    text(xpos,0.8, ['mean duration: ' num2str(stats.mlen*1000), ' ms' ], 'fontsize',10,'FontName',fontnm,'interpreter','none', 'units','normalized')
+    text(xpos2,0.8, [' | mean amp: ' num2str(stats.mamp), ' uV' ], 'fontsize',10,'FontName',fontnm,'interpreter','none', 'units','normalized')
+    text(xpos,0.6, ['mean freq: ' num2str(stats.mfreq), ' Hz' ], 'fontsize',10,'FontName',fontnm,'interpreter','none', 'units','normalized')
     
-    text(xpos,0.6, ['mean length: ' num2str(stats.mlen*1000), ' ms' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
-    
-    text(xpos2,0.6, ['mean amp: ' num2str(stats.mamp), ' uV' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
-    text(xpos,0.4, ['mean freq: ' num2str(stats.mfreq), ' Hz' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
-    text(xpos2,0.4, ['total length: ' num2str(sum(cat(1,ev.length))), ' s' ], 'fontsize',10,'FontName',fontnm,'interpreter','none')
-    %text(xpos,0.8, ['      ' fstr.day ' at ' fstr.time ], 'fontsize',14,'FontName',fntstr)
+    % text(xpos,0.2, ['total length: ' num2str(sum(cat(1,ev.length))), ' s' ], 'fontsize',10,'FontName',fontnm,'interpreter','none', 'units','normalized')
+    % text(xpos,0.8, ['      ' fstr.day ' at ' fstr.time ], 'fontsize',14,'FontName',fntstr)
      
     %%
     h1=subplot(5,2,3:4);
@@ -194,11 +201,24 @@ if opt.plt
      
      
      %print ([opt.pat opt.fn '_' opt.detect '.pdf'],'-dpdf','-painters')
-     savefig ([opt.pat opt.fn '_' opt.detect '.fig'])
-    
-     disp(['  > created '  opt.pat opt.fn '_' opt.detect '.fig'])
      
+     if  isfield (dat, 'ch_list')
+         fnprnt= [opt.pat opt.fn '_' dat.ch_list{1} '_' opt.detect ];
+         
+     else
+         fnprnt=[opt.pat opt.fn '_' opt.detect ];
+         
+     end
+     savefig ([fnprnt '.fig'])
+     
+     % save to pdf file for later pdf combination 
+     print ([fnprnt '.pdf'],'-dpdf')
+     
+     disp(['  > created '  fnprnt '.pdf'])
+     
+    
 else
     fh=[];
+    fnprint=[];
     
 end
