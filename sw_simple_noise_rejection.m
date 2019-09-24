@@ -26,9 +26,9 @@ nthreshold = 25; % 25 SD of the input signal
 win= 0.25; % in seconds
 
 
-fprintf('\n   > sleepwalker noise rejection \n')
+fprintf('\n   sw > sleepwalker noise rejection \n')
 if strcmp(varargin{2}, 'off')
-         fprintf('%s \n', '     noise rejection turned off! ' )
+         fprintf('%s \n', '   sw > noise rejection turned off! ' )
          dat=varargin{1}; 
          noise.ind=[];
 else
@@ -37,25 +37,25 @@ else
  
 if nargin<1
    eval  ( [ 'help sw_simple_noise_rejection' ]) 
-   error ( '\n   sleepwalker error  \n  Not enough inputs! \n Check the .m-file header for help!' )
+   error ( '\n   sw > sleepwalker error  \n  Not enough inputs! \n Check the .m-file header for help!' )
    
 elseif nargin==1
     dat=varargin{1};% data structure provided
     view=0;         % set no manual review
-    fprintf('    > using standard values: threshold = %g,  no manual review. \n', nthreshold) 
+    fprintf('   sw > using standard values: threshold = %g,  no manual review. \n', nthreshold) 
 
     
 elseif nargin==2
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
-    fprintf('    > using custom value: threshold = %g,  no manual review. \n', nthreshold) 
+    fprintf('   sw > using custom value: threshold = %g,  no manual review. \n', nthreshold) 
     view=0;         % set no manual review
     
 elseif nargin==3
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
     view=varargin{3}; 
-    fprintf('    > using custom value: threshold= %g,  manual review=  %d \n', nthreshold, view) 
+    fprintf('   sw > using custom value: threshold= %g,  manual review=  %d \n', nthreshold, view) 
     
 elseif nargin==4
     
@@ -63,14 +63,14 @@ elseif nargin==4
         nthreshold=varargin{2}; % threshold provided
         view=varargin{3}; 
         win=varargin{4};
-        fprintf('    > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, view, win) 
+        fprintf('   sw > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, view, win) 
 
 
    
 
 else
     eval  ( [ 'help run_ripple_LFP' ])
-    error ( '   sleepwalker error: too many arguments for run_ripple_LFP! \n   Check the .m-file header for help!')
+    error ( '   sw > sleepwalker error: too many arguments for run_ripple_LFP! \n   Check the .m-file header for help!')
      
 end
 
