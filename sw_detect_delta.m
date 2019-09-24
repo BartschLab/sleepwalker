@@ -61,7 +61,7 @@ pos_ind=find(dat.env(1:end-1)<opt.detectlim & dat.env(2:end)>opt.detectlim);  % 
 
 
 % generate combined index vector and mark pos neg threshold crossings
-allind=[pos_ind' neg_ind'];
+allind=[pos_ind neg_ind];
 posneg=[ ones(1, length(pos_ind)) -ones(1,length(neg_ind)) ];
 
 [allind, srti]=sort(allind);
@@ -301,23 +301,27 @@ while i<length(allind)-1 % walk through all detection indices
 
                 tmp(3)=episode_start;
                 endthresh=max(episode_thresh);
+                
                 switch episode_posneg(end)
                     case -1
-                        episode_end=next_peak( dat.env(endthresh:endthresh+win0 ),endthresh ,'maxfwd'); % start 
+                        episode_end=next_peak( dat.env(endthresh:endthresh+win0 ),endthresh ,'maxfwd'); % end 
                     case 1
-                        episode_end=next_peak( dat.env(endthresh:endthresh+win0 ),endthresh ,'minfwd'); % start 
+                        episode_end=next_peak( dat.env(endthresh:endthresh+win0 ),endthresh ,'minfwd'); % end 
                 end
                 tmp(6)= episode_end;
                 len=dat.ts(episode_end)-dat.ts(episode_start);
                 %disp([dat.ts(episode_start) dat.ts(episode_end)]);
-                 maxval=max (abs ( [max(dat.csc(episode_start:episode_end)) min(dat.csc(episode_start:episode_end)) ]) );
+                
+                % absmaxval=max (abs ( [max(dat.csc(episode_start:episode_end)) min(dat.csc(episode_start:episode_end)) ]) );
 
                 [ma,kma]=findpeaks(dat.env(episode_start:episode_end)); %max
+                %if double peak pick 
+                
                 [mi,kmi]=findpeaks(-dat.env(episode_start:episode_end));%min 
-                kpn=[ ones(size(kma)); (ones(size(kmi))-1) ];
+                kpn=[ ones(size(kma)) (ones(size(kmi))-1) ];
 
-                peaks=[ma; mi];
-                km=[kma; kmi];
+                peaks=[ma mi];
+                km=[kma kmi];
 
                 [km,si]=sort(km);
                 kpn=kpn(si);
@@ -333,30 +337,30 @@ while i<length(allind)-1 % walk through all detection indices
                 episode_allpeaks=episode_start+km-1;
                 episode_posneg=episode_start+kpn-1;
 
-                km=episode_start +km -1;
+                km2=episode_start +km -1;
                  % abs max
                 [~,mma]=max(peaks);
                 %disp([mma kpn(mma) ]);
                 %disp(km)
                 if mma==1
-                    amp=sqrt(  ( dat.env(episode_start) - dat.env(km(mma))).^2 )*dat.fzstd;
+                    amp=sqrt(  ( dat.env(episode_start) - dat.env(km2(mma))).^2 )*dat.fzstd;
                     indam(1)=episode_start;
-                    indam(2)=km(mma);
-                elseif mma==length(km)
-                    amp=sqrt(  ( dat.env(km(mma)) - dat.env(episode_end)).^2 )*dat.fzstd; 
+                    indam(2)=km2(mma);
+                elseif mma==length(km2)
+                    amp=sqrt(  ( dat.env(km2(mma)) - dat.env(episode_end)).^2 )*dat.fzstd; 
                     indam(1)=episode_end;
-                    indam(2)=km(mma);
-                elseif  mma<length(km) && kpn(mma)==1
-                    amp=sqrt(  ( dat.env(km(mma)) - dat.env(km(mma+1))).^2 )*dat.fzstd; 
-                    indam(1)=km(mma);
-                    indam(2)=km(mma+ 1);
+                    indam(2)=km2(mma);
+                elseif  mma<length(km2) && kpn(mma)==1
+                    amp=sqrt(  ( dat.env(km2(mma)) - dat.env(km2(mma+1))).^2 )*dat.fzstd; 
+                    indam(1)=km2(mma);
+                    indam(2)=km2(mma+ 1);
                 else
-                    amp=sqrt(  ( dat.env(km(mma-1)) - dat.env(km(mma))).^2 )*dat.fzstd; 
-                    indam(2)=km(mma-1);
-                    indam(1)=km(mma);
+                    amp=sqrt(  ( dat.env(km2(mma-1)) - dat.env(km2(mma))).^2 )*dat.fzstd; 
+                    indam(2)=km2(mma-1);
+                    indam(1)=km2(mma);
                 end
                 dtall=[]; ampall=[];
-                for ai=1:length(km)-1
+                for ai=1:length(km2)-1
                     dtall(ai)=  dat.ts(episode_allpeaks(ai+1))-dat.ts(episode_allpeaks(ai)); 
                     ampall(ai)= sqrt(  ( dat.env(episode_allpeaks(ai+1)) - dat.env(episode_allpeaks(ai))) ^2 )*dat.fzstd;
                 end
