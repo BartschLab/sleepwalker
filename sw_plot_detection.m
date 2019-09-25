@@ -58,6 +58,8 @@ if opt.plt
     end
     
     
+    
+ 
     if isfield (ev,'tsabsmax')
         kk= find(ismember(dat.ts,[ev.tsabsmax]));
         %          plot( (([ev.tsabsmax])-dat.ts(1)) , dat.csc(kk) ,'.r');
@@ -72,8 +74,6 @@ if opt.plt
         %plot( ([ev.tspeak]-dat.ts(1)) , dat.csc(kk) ,'.r');
         plot( ([ev.tspeak]) , dat.csc(kk) ,'.r');
     end
- 
-    
     
     %plot csc of events in blue (Julia)
     if isfield (ev, 'tsstart') && isfield (ev, 'tsstop')
@@ -105,6 +105,8 @@ if opt.plt
         end
     end
    
+    
+    
   
     %line(([[ev.tsabsmax]' [ev.tsabsmax]']'-dat.ts(1))./60, repmat([0 1000],length([ev.tsabsmax]),1)' ,'color','r');
     hold off
@@ -112,6 +114,8 @@ if opt.plt
     ylabel('uV')
     box off
     set(h1,'xticklabel',[],'TickDir','out', 'xcolor','w')
+     legend({'# raw signal', 'noise', 'max event amplitude', 'event' },'FontSize',9,...
+            'position',[ 0.1370    0.7612    0.2217    0.0790]) 
     
      %%   
     h2=subplot(5,2,5:6); %% event properties over time
@@ -142,7 +146,7 @@ if opt.plt
 %     axis tight
 %     box off
     
-    legend({'# events', 'Amplitude','Lengths','Frequency'},'FontSize',7,...
+    legend({'# events', 'Amplitude','Lengths','Frequency'},'FontSize',9,...
             'position',[  0.759  0.761        0.171     0.079])  
     xlabel('Time (s)')
     ylabel('z-score')
@@ -214,7 +218,7 @@ if opt.plt
      % save to pdf file for later pdf combination 
      print ([fnprnt '.pdf'],'-dpdf')
      
-     disp(['  > created '  fnprnt '.pdf'])
+     disp(['   sw > created '  fnprnt '.pdf'])
      
     
 else
