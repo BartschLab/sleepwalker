@@ -81,8 +81,8 @@ if ~isempty(opt.noise)
     hasnoise2=ismember(stop_ind,noiseind);
     
     start_ind(hasnoise1&hasnoise2)=[]; stop_ind(hasnoise1&hasnoise2)=[];
-    disp('    sleepwalker')   
-    disp(['   > removed ' num2str(length(find(hasnoise1&hasnoise2))) ' events within noisy epeochs!'])  
+    %disp('    sleepwalker')   
+    disp(['   sw > removed ' num2str(length(find(hasnoise1&hasnoise2))) ' spindles within noisy epeochs!'])  
     disp(' ')
 end
 
@@ -131,7 +131,7 @@ end
 if opt.startind~=1
     i=opt.startind;
     disp (' !!!! ');
-    disp (['    > startindex set to ' num2str(opt.startind) '!'])
+    disp (['   sw > startindex set to ' num2str(opt.startind) '!'])
     disp (' !!!! ');
 else
     i=1;
@@ -164,7 +164,7 @@ while i<length(start_ind)-1
           
     % set to candidate event 
     if (opt.verbose || opt.verbosePlus)
-        fprintf (['   > #%g:  tstart %g, tstop %g , length %g \n'] ,i,  dat.ts(start_ind(i)), dat.ts(stop_ind(i)), (dat.ts(stop_ind(i))-dat.ts(start_ind(i))) );
+        fprintf (['   sw > #%g:  tstart %g, tstop %g , length %g \n'] ,i,  dat.ts(start_ind(i)), dat.ts(stop_ind(i)), (dat.ts(stop_ind(i))-dat.ts(start_ind(i))) );
         %disp( ['  length:' num2str(spin_len)  '  gap: ' num2str(spin_gap)  '  amp: '  num2str(spin_mx) ]);
         %hold on
         %plot(dat.ts(start_ind(i):stop_ind(i)),dat.rz(start_ind(i):stop_ind(i)),'y','linewidth',2);
@@ -200,7 +200,7 @@ while i<length(start_ind)-1
                 %disp([ '         '  num2str([ i+ii+1 start_ind(i+ii+1) stop_ind(i+ii+1)...
                 %                                     dat.ts(stop_ind(i+ii+1))-dat.ts(start_ind(i+ii+1)) ...
                 %                                     dat.ts(stop_ind(i+ii+1))-dat.ts(start_ind(i+ii+1))  ]) ] )
-                fprintf( [ '   > %2.2f < min gap \n' ] , dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii))  )
+                fprintf( [ '   sw > %2.2f < min gap \n' ] , dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii))  )
                 
                 set(gca,'xlim',[dat.ts(start_ind(i))-opt.pltwin dat.ts(tmp(2))+opt.pltwin])
                 
@@ -221,7 +221,7 @@ while i<length(start_ind)-1
         
         while  (dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii)) < opt.mingap) && (i+ii+1 < max_n-2)  % more than one event close by?
             if (opt.verbose || opt.verbosePlus)
-                fprintf( [ '   > %2.2f < min gap \n' ],dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) );
+                fprintf( [ '   sw > %2.2f < min gap \n' ],dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) );
                 %disp( [ num2str(dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii))) '   <  mingap! ' ] )
                 %disp([ '         '  num2str([ i+ii+1 ...
                 %                              dat.ts(stop_ind(i+ii+1))-dat.ts(start_ind(i+ii+1))...
@@ -263,7 +263,7 @@ while i<length(start_ind)-1
         nabove= length(find(dat.env(tmp(1):tmp(2))> opt.detectlim-opt.startendlim) );
         totlen=  length( dat.env(tmp(1):tmp(2)) );
         if (opt.verbose || opt.verbosePlus)
-            fprintf( '   > prelim  detection   len = %2.2f,  max = %2.2f,  min = %2.2f, amp = %2.2f \n', spin_len,spin_mx,spin_mn,spin_amp)
+            fprintf( '   sw > prelim  detection   len = %2.2f,  max = %2.2f,  min = %2.2f, amp = %2.2f \n', spin_len,spin_mx,spin_mn,spin_amp)
         end
     end
     
@@ -327,7 +327,7 @@ while i<length(start_ind)-1
         tmp_start=[spin.tsstart] ;
         tmp_stop=[spin.tsstop] ;
         
-        disp('  > spindle overlap: merging start and stop times')
+        disp('   sw > spindle overlap: merging start and stop times')
         tmp(1)=find(dat.ts>=tmp_start(end),1,'first');
        
         
@@ -384,7 +384,7 @@ while i<length(start_ind)-1
         
         if opt.textoutput
       
-        fprintf ('   > %g spindle:   ts %g, amp=%g, f=%g, len=%g \n',...
+        fprintf ('   sw > %g spindle:   ts %g, amp=%g, f=%g, len=%g \n',...
             ispin, dat.ts(tmp2(1)), spin(ispin).amplitude, spin(ispin).freq, spin(ispin).length );
         end
         %spindle(jj).instamp=abs (dat.hil(spindle(jj).indstart : spindle(jj).indstop));
@@ -430,13 +430,13 @@ while i<length(start_ind)-1
     
        
        % final manual check on detected events only
-        pause
+             pause
         if opt.verbosePlus %verbosePlus = 1
             str='0';
             
             while strcmp(str, '0')
-                disp('   > Manual event check:') 
-                prompt = '   > Select event type: seizure = z. spindle = s. noise = n. other = o. ';
+                disp('   sw > Manual event check:') 
+                prompt = '   sw > Select event type: seizure = z. spindle = s. noise = n. other = o. ';
                 str = input(prompt,'s');
                
                 %If user presses enter without entering a character,
@@ -473,7 +473,7 @@ while i<length(start_ind)-1
                         man(ispin).other=1;
                         disp('    >> other')
                     otherwise
-                        fprintf('   > Invalid answer! Score again...\n');
+                        fprintf('   sw > Invalid answer! Score again...\n');
                         str='0';
                         
                      
@@ -508,7 +508,7 @@ while i<length(start_ind)-1
         
         
         
-    else
+    else % no detect
         if opt.verbose
             set(0,'CurrentFigure',1)
             hold on
@@ -518,7 +518,7 @@ while i<length(start_ind)-1
             %plot( dat.ts( tmp(1):tmp(2)) , dat.fz( tmp(1):tmp(2) ) +20,'r');
             plot(dat.ts(tmp(1):tmp(2)), dat.rz(tmp(1):tmp(2)) ,'r');
             hold off
-            disp(['  >  criteria not met! '])
+            disp(['   sw > criteria not met! '])
             
        
             pause
@@ -530,17 +530,17 @@ while i<length(start_ind)-1
     
 
 
-if ~(opt.verbose || opt.verbosePlus)
-    %mh=waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.']);
-    progressbar(i/(max_n+20),2)
-   
-end
+    if ~(opt.verbose || opt.verbosePlus)
+        %mh=waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.']);
+        progressbar(i/(max_n+20),2)
 
-if (opt.verbose || opt.verbosePlus)
-    disp(' ')
-end
+    end
+
+    if (opt.verbose || opt.verbosePlus)
+        disp(' ')
+    end
     
-end
+end %while
 
 
 if ~(opt.verbose || opt.verbosePlus)
@@ -548,9 +548,9 @@ if ~(opt.verbose || opt.verbosePlus)
     if ~exist('ispin', 'var')
         ispin=0;
         spin=[];
-        disp(['No spindles detected ! Check settings and or data!'])
+        disp(['   sw > No spindles detected ! Check settings and or data!'])
     else
-        disp(['Detected ' num2str(ispin) ' spindles out of ' num2str(max_n) ' threshold crossings!'])
+        disp(['   sw > Detected ' num2str(ispin) ' spindles out of ' num2str(max_n) ' threshold crossings!'])
         
     end
     % waitbar(i/max_n,mh)
