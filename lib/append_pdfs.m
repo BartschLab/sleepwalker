@@ -34,15 +34,16 @@
 
 function append_pdfs(varargin)
 % Are we appending or creating a new file
-append = exist(varargin{1}, 'file') == 2;
+%append = exist(varargin{1}, 'file') == 2;
 
 
-if append
-    output = [tempname '.pdf'];
-else
+% %if append
+%     output = [tempname '.pdf'];
+%     inputs = varargin{2:end};
+% else
     output = varargin{1};
     inputs = varargin{2:end};
-end
+%end
 
 
 % Create the command file
@@ -58,7 +59,8 @@ fclose(fh);
 ghostscript(['@"' cmdfile '"']);
 % Delete the command file
 delete(cmdfile);
+
 % Rename the file if needed
-if append
-    movefile(output, varargin{1});
-end
+% if append
+%     movefile(output, varargin{1});
+% end
