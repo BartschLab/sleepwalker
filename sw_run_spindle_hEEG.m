@@ -57,8 +57,8 @@ opt0  =   {'signaltype',    'eeg';  % data type is human EEG
             'minlen',    0.25;        % min length of spindle in sec
             'maxlen',    3;           % max length of spindle in sec
             'mingap',    0.25;           % min gap to seperate spindles
-            'minamp',    25;          % min amplitude for spindle events in uV
-            'maxamp',    1000;        % max amplitude for spindle events in uV
+            'minamp',    10;          % min amplitude for spindle events in uV
+            'maxamp',    200;        % max amplitude for spindle events in uV
             'detectlim', 1.5;         % detection limit in signal sd
             'startendlim', 0.5;       % start/end limit for start/end times in signal sd
             'noiselim',   35;         % exclude all signal with sd >= noiselim  
@@ -66,7 +66,7 @@ opt0  =   {'signaltype',    'eeg';  % data type is human EEG
             'ts',        [];          % limit data to ts range 
             'noise',     [];          % empty field for noise struct, optional simple mask for noisy epochs 
             'lenbin', 0:0.1:3;        % bins for descriptive stats
-            'ampbin', 0:5:100;
+            'ampbin', 0:1:50;
             'freqbin',6:0.25:18;};  
         
 for i=1:length(opt0)
