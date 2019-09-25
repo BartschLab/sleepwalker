@@ -152,11 +152,11 @@ for i=1:length(dat.ch_list)
         fh=[];
     end
 
-    if i==1
-         print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2')    
-    else
-         print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2','-append')
-    end 
+%     if i==1
+%          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2')    
+%     else
+%          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2','-append')
+%     end 
      
     %save results
     svfn=[opt.pat opt.fn '_' dat0.ch_list{1} '_' opt.detect  '_results.mat'];
