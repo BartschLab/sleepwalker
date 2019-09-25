@@ -1,4 +1,4 @@
-function [opt,spindle,stats,fh] = sw_run_spindle_hEEG(varargin)
+function [opt,spindle,stats] = sw_run_spindle_hEEG(varargin)
 % [rip] = run_ripple_LFP(dat, opt)
 % top level function to perform ripple detection 
 % inputs: 
@@ -42,6 +42,7 @@ end
 %check options  set to standard values if not set:
 opt0  =   {'signaltype',    'eeg';  % data type is human EEG
            'detect',   'spindle';     % detect spindles
+           'parallel', 1;             % use parallel computing toolbox if avilable
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
             'verbosePlus', 0;         % verbosePlus (julia's) on|off [0|1]; eg: opt.verbosePlus=0;
             'textoutput',0;           % print text output to command line during automatic detection
@@ -121,6 +122,10 @@ dat= sw_filter_lfp (dat,opt);
 %% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
 
+%datall=dat;
+
+
+if opt.parallel==0
 
 for i=1:length(dat.ch_list)
     datall=dat;
@@ -142,10 +147,10 @@ for i=1:length(dat.ch_list)
    
 
     %% run detections
-    [spindle]=sw_detect_spindle(dat0,opt);
+    [spindle0{i}]=sw_detect_spindle(dat0,opt);
 
     %% basic analysis 
-    [stats]=sw_get_stats(dat0,spindle,opt);
+    [stats{i}]=sw_get_stats(dat0,spindle,opt);
 
     if opt.plt
     %% mk summary figure
@@ -161,11 +166,68 @@ for i=1:length(dat.ch_list)
 %     end 
 %      
     %save results
-    svfn=[opt.pat opt.fn '_' dat0.ch_list{1} '_' opt.detect  '_results.mat'];
-    save(svfn , 'spindle','opt','stats')
-    fprintf ('    sw >  saved  %s \n\n' , svfn )
+%     svfn=[opt.pat opt.fn '_' dat0.ch_list{1} '_' opt.detect  '_results.mat'];
+%     save(svfn , 'spindle','opt','stats')
+%     fprintf ('    sw >  saved  %s \n\n' , svfn )
 
 end
+
+
+elseif opt.parallel==1
+
+
+parfor i=1:length(dat.ch_list)
+   
+    
+    %Build single dat struct to run (parallel) detection:
+    dat0=dat;
+    dat0.csc=dat.csc(i,:); 
+    dat0.ch_list=dat.ch_list(i,:);
+   
+    opt0=opt;       
+
+    %% simple noise rejection
+    manualnoisecheck=0;
+    % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+    [opt0.noise,dat0]=sw_simple_noise_rejection(dat0,opt0.noiselim, manualnoisecheck);
+
+    %% filter & envelope
+    [dat0,opt0]= sw_get_env(dat0,opt0);
+   
+
+    %% run detections
+    [spindle0{i}]=sw_detect_spindle(dat0,opt0);
+
+    %% basic analysis 
+    [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt0);
+
+    if opt0.plt
+    %% mk summary figure
+        [fh, fnchpdf0{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
+    else
+        fh=[];
+    end
+
+  
+
+end
+
+end 
+
+
+
+%collect results into structure for easier readability
+
+for i=1:length(spindle0)
+    spindle.(dat.ch_list{i})=spindle0{i};
+    stats.(dat.ch_list{i})=stats0{i};
+end
+
+%save results  
+svfn=[opt.pat opt.fn '_' opt.detect  '_results.mat'];
+save(svfn , 'spindle','opt','stats')
+fprintf ('    sw >  saved  %s \n\n' , svfn )
+
 
 % create final pdf with all results!
 fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];

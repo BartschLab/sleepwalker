@@ -1,4 +1,4 @@
-function [opt,delta,stats,fh] = sw_run_delta_hEEG(varargin)
+function [opt,delta,stats] = sw_run_delta_hEEG(varargin)
 % [rip] = run_ripple_LFP(dat, opt)
 % top level function to perform ripple detection 
 % inputs: 
@@ -43,6 +43,7 @@ end
 %check options  set to standard values if not set:
 opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'detect',   'delta';      % detect slow wave/delta events
+            'parallel'   1;
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
             'again',     1;           % do data filtering, rectifcation and zscoring again
             'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
@@ -118,52 +119,102 @@ dat= sw_filter_lfp (dat,opt);
 
 %% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
+%datall=dat;
+
+manualnoisecheck=0;
 
 
-for i=1:length(dat.ch_list)
-    datall=dat;
+if opt.parallel==0;
     
-    %Build single dat struct to run detection:
-    dat0=dat;
-    dat0.csc=dat.csc(i,:); 
-    dat0.ch_list=dat.ch_list(i,:);
-   
-           
+    for i=1:length(dat.ch_list)
+        datall=dat;
 
-    %% simple noise rejection
-    manualnoisecheck=0;
-    % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-    [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck);
+        %Build single dat struct to run detection:
+        dat0=dat;
+        dat0.csc=dat.csc(i,:); 
+        dat0.ch_list=dat.ch_list(i,:);
 
-    %% filter & envelope
-    [dat0,opt]= sw_get_env(dat0,opt);
-   
 
-    %% run detections
-    [delta]=sw_detect_delta(dat0,opt);
 
-    %% basic analysis 
-    [stats]=sw_get_stats(dat0,delta,opt);
+        %% simple noise rejection
+        manualnoisecheck=0;
+        % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck);
 
-    if opt.plt
-    %% mk summary figure
-        [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta,stats,opt);
-    else
-        fh=[];
+        %% filter & envelope
+        [dat0,opt]= sw_get_env(dat0,opt);
+
+
+        %% run detections
+        [delta]=sw_detect_delta(dat0,opt);
+
+        %% basic analysis 
+        [stats]=sw_get_stats(dat0,delta,opt);
+
+        if opt.plt
+        %% mk summary figure
+            [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta,stats,opt);
+        else
+            fh=[];
+        end
+
+    %     if i==1
+    %          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2')    
+    %     else
+    %          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2','-append')
+    %     end 
+
+        %save results
     end
+   
+elseif opt.parallel==1
 
-%     if i==1
-%          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2')    
-%     else
-%          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2','-append')
-%     end 
-     
-    %save results
-    svfn=[opt.pat opt.fn '_' dat0.ch_list{1} '_' opt.detect  '_results.mat'];
-    save(svfn , 'delta','opt','stats')
-    fprintf ('    sw >  saved  %s \n\n' , svfn )
+    parfor i=1:length(dat.ch_list)
 
+
+        %Build single dat struct to run detection:
+        dat0=dat;
+        dat0.csc=dat.csc(i,:); 
+        dat0.ch_list=dat.ch_list(i,:);
+        opt0=opt; 
+
+
+
+        %% simple noise rejection
+
+        % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+        [opt0.noise,dat0]=sw_simple_noise_rejection(dat0,opt0.noiselim, manualnoisecheck);
+
+        %% filter & envelope
+        [dat0,opt0]= sw_get_env(dat0,opt0);
+
+
+        %% run detections
+        [delta0{i}]=sw_detect_delta(dat0,opt0);
+
+        %% basic analysis 
+        [stats0{i}]=sw_get_stats(dat0,delta0{i},opt0);
+
+        if opt.plt
+        %% mk summary figure
+            [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta0{i},stats0{i},opt0);
+        else
+            fh=[];
+        end
+
+    end
 end
+
+%collect results into structure for easier readability
+for i=1:length(delta0)
+    delta.(dat.ch_list{i})=delta0{i};
+    stats.(dat.ch_list{i})=stats0{i};
+end
+
+%save results
+svfn=[opt.pat opt.fn '_'  opt.detect  '_results.mat'];
+save(svfn , 'delta','opt','stats')
+fprintf ('    sw >  saved  %s \n\n' , svfn )
 
 % create final pdf with all results!
 fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
