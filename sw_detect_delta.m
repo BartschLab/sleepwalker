@@ -116,9 +116,20 @@ if opt.verbose
     disp('                    Hit any key to step through!')
     disp(' ')
 else
-     msg0={''; ' Starting delta wave detection... ' ;'';'';''} ;
-     mh = waitbar(0,msg0,'name', 'Delta wave detection 0.2 beta');
+%      msg0={''; ' Starting delta wave detection... ' ;'';'';''} ;
+%      mh = waitbar(0,msg0,'name', 'Delta wave detection 0.2 beta');
 end
+
+
+
+%progress bar:
+if ~(opt.verbose || opt.verbosePlus)
+   % mh=waitbar(0,['Found ' num2str(max_n) ' threshold crossings! Computing spindle properties now!']);
+    pause(0.25)
+    %waitbar(0,mh,'Press Ctrl-C to interrupt. Set opt.verbose=1 to see individual detctions.' );
+    progressbar(0,2)
+end
+
 
 
 j=1;
@@ -132,12 +143,18 @@ end
 max_n=length(allind);
 %tmp=zeros(size(length(allind),2));
 if ~opt.verbose
-    msg={'';'';
-         ['Found ' num2str(max_n) ' threshold crossings!'];
-         'Computing delta wave properties now!';
-         'Press Ctrl-C to interrupt.' ;
-          };
-    waitbar(0,mh,msg);
+    msg={ ['   sw > Found ' num2str(max_n) ' threshold crossings!'],...
+          '   sw > Computing delta wave properties now!',...
+          '   sw > Press Ctrl-C to interrupt.' };
+           
+    %waitbar(0,mh,msg);
+    fprintf('%s\n',msg{1});
+    fprintf('%s\n',msg{2});
+    fprintf('%s\n',msg{3});
+    
+    progressbar(0,3)
+    
+    
 end
 
 win0=round(dat.fs*1); %start detection window
@@ -522,19 +539,30 @@ while i<length(allind)-1 % walk through all detection indices
     
 
 
-    if ~opt.verbose
-        msg={''; ''; ['Checked ' num2str(i) ' of ' num2str(max_n)  ' threshold crossings!'] ; ' Press Ctrl-C to interrupt.'};
-        waitbar(i/max_n,mh,msg)
-        %progressbar(i/(max_n+20))
+%     if ~opt.verbose
+%         msg={''; ''; ['Checked ' num2str(i) ' of ' num2str(max_n)  ' threshold crossings!'] ; ' Press Ctrl-C to interrupt.'};
+%         waitbar(i/max_n,mh,msg)
+%         %progressbar(i/(max_n+20))
+%     end
+    if ~(opt.verbose || opt.verbosePlus)
+        %mh=waitbar(i/max_n,mh,['Checked ' num2str(i) ' of ' num2str(max_n) ' threshold crossings!  Press Ctrl-C to interrupt.']);
+        progressbar(i/(max_n+20),2)
+
     end
-   
     
 end
 
 if ~opt.verbose
-    msg={''; ''; ['Detected ' num2str(length(delta)) ' delta waves out of ' num2str(max_n) ' threshold crossings!'] };
-    waitbar(1,mh,msg)
-    %progressbar(1)
-    pause(0.5)
-    delete (mh)
+%     msg={''; ''; ['Detected ' num2str(length(delta)) ' delta waves out of ' num2str(max_n) ' threshold crossings!'] };
+%     waitbar(1,mh,msg)
+%     %progressbar(1)
+%     pause(0.5)
+%     delete (mh)
+    
+    
+    
+    progressbar(1,2)
+    pause(2)
+    close all hidden
+    
 end     
