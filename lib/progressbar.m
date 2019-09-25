@@ -167,6 +167,9 @@ if isempty(progfig)
             R=imread('ripple.jpg');
         case 2
             R=imread('spindle.jpg');
+        case 3
+            R=imread('delta.jpg');      
+            
     end
         
     progfig = figure(...
