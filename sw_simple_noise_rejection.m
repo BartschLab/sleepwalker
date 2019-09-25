@@ -132,11 +132,11 @@ if any(noise0)
         plot(dat.ts(nstop2),zcsc(nstop2),'ro')
         hold off
         formatfig
-        title('Press any key to view detected noise epochs!')
+        title('   sw > Press any key to view detected noise epochs!')
         for j=1:length(nstart2)
 
             set(gca,'xlim', [dat.ts(nstart2(j))-win*2 dat.ts(nstop2(j))+win*2])
-            resp{j} = input ( '    > include selection as noise [y/n] > ','s');
+            resp{j} = input ( '   sw > include selection as noise [y/n] > ','s');
 
         end    
         %% remove unwanted noise epochs
@@ -159,7 +159,7 @@ if ~isempty(nstart2)
         end
 
 
-        fprintf('    > %d noise episodes excluded \n',  length(noise) )
+        fprintf('   sw > %d noise episodes excluded \n',  length(noise) )
         fh=figure(2);
         set(gcf,'position',[19         734        1100         253], 'name', 'Simple noise rejection')
         plot(dat.ts,dat.csc,'k')
@@ -190,7 +190,7 @@ if ~isempty(nstart2)
 %         close(figure(1));
     else
         
-        fprintf('    > %d noise episodes excluded \n',  0 )
+        fprintf('   sw > %d noise episodes excluded \n',  0 )
         
         noise.ind=[];
  end
@@ -199,7 +199,7 @@ if ~isempty(nstart2)
 else
     
     
-    fprintf('    > no noise detected at current threshold = %d \n', nthreshold )
+    fprintf('   sw > no noise detected at current threshold = %d \n', nthreshold )
     noise.ind=[];
 end
 
