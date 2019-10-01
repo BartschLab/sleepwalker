@@ -81,6 +81,11 @@ noise0=(zcsc>nthreshold);
 nstarti = find (zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
 nstopi = find  (zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold );
 
+if length(nstarti)>length(nstopi) && nstarti(end) > nstopi (end) && length(zcsc) - nstarti(end) < (dat.fs * 60 *60) 
+    nstopi=[nstopi length(zcsc)];
+else 
+    
+end
 nswin=round(win*dat.fs);
 
 if ~isempty(nstarti)
