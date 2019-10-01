@@ -50,7 +50,7 @@ else
     waitbar(2/4,mh,msg0); drawnow;
     
     % dat.csc([opt.noise.ind])=NaN;
-    [dat.z, dat.std]=zscore(dat.csc,2); 
+    [dat.z, dat.std]=zscore(dat.csc,0,2); 
 
 %         plot(dat.ts,dat.csc)
 %         hold on
