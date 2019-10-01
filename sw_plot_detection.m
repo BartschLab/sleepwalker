@@ -168,7 +168,7 @@ if opt.plt
         case 'delta'
             ly=min(stats.sta_s)+(min(stats.sta_s)/100*20);
             hy=max(stats.sta_s)+(max(stats.sta_s)/100*20);
-            if isreal(ly) & isreal(hy)
+            if isreal(ly) && isreal(hy)
                 axis([-0.5 0.5  ly hy]);
             end
     end
