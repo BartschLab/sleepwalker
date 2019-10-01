@@ -127,7 +127,26 @@ switch opt.ext
            
         end
         
+        case '.set'
+        % open EEG lab .set files
         
+        % start eeglab 
+        eeglab;
+        
+        EEG = pop_loadset( [opt.fn opt.ext], opt.pat);
+        
+        % convert EEG to dat
+        dat.csc= EEG.data;
+        dat.fs=EEG.srate;
+        dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+        
+        % get ch list 
+        dat.ch_list={EEG.chanlocs.labels}';
+        
+        
+        dat.info.fn=[  opt.fn opt.ext];
+        dat.info.recordingstart=datestr(EEG.etc.T0);
+        dat.info.accessed=datestr(now);
 %%     add further custom load functions here, examples:
 %             case 'abf'    
 %                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
