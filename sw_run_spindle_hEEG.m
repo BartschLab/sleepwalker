@@ -67,7 +67,7 @@ opt0  =   {'signaltype',    'eeg';  % data type is human EEG
             'ts',        [];          % limit data to ts range 
             'noise',     [];          % empty field for noise struct, optional simple mask for noisy epochs 
             'lenbin', 0:0.1:3;        % bins for descriptive stats
-            'ampbin', 0:1:50;
+            'ampbin', 0:5:250;
             'freqbin',6:0.25:18;};  
         
 for i=1:length(opt0)
@@ -127,90 +127,90 @@ dat= sw_filter_lfp (dat,opt);
 
 if opt.parallel==0
 
-for i=1:length(dat.ch_list)
-    datall=dat;
-    
-    %Build single dat struct to run detection:
-    dat0=dat;
-    dat0.csc=dat.csc(i,:); 
-    dat0.ch_list=dat.ch_list(i,:);
-   
-           
+    for i=1:length(dat.ch_list)
+        datall=dat;
 
-    %% simple noise rejection
-    manualnoisecheck=0;
-    % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-    [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck);
+        %Build single dat struct to run detection:
+        dat0=dat;
+        dat0.csc=dat.csc(i,:); 
+        dat0.ch_list=dat.ch_list(i,:);
 
-    %% filter & envelope
-    [dat0,opt]= sw_get_env(dat0,opt);
-   
 
-    %% run detections
-    [spindle0{i}]=sw_detect_spindle(dat0,opt);
 
-    %% basic analysis 
-    [stats{i}]=sw_get_stats(dat0,spindle,opt);
+        %% simple noise rejection
+        manualnoisecheck=0;
+        % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck);
 
-    if opt.plt
-    %% mk summary figure
-        [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle,stats,opt);
-    else
-        fh=[];
+        %% filter & envelope
+        [dat0,opt]= sw_get_env(dat0,opt);
+
+
+        %% run detections
+        [spindle0{i}]=sw_detect_spindle(dat0,opt);
+
+        %% basic analysis 
+        [stats{i}]=sw_get_stats(dat0,spindle0,opt);
+
+        if opt.plt
+        %% mk summary figure
+            [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0,stats,opt);
+        else
+            fh=[];
+        end
+
+    %     if i==1
+    %          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2')    
+    %     else
+    %          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2','-append')
+    %     end 
+    %      
+        %save results
+    %     svfn=[opt.pat opt.fn '_' dat0.ch_list{1} '_' opt.detect  '_results.mat'];
+    %     save(svfn , 'spindle','opt','stats')
+    %     fprintf ('    sw >  saved  %s \n\n' , svfn )
+
     end
-
-%     if i==1
-%          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2')    
-%     else
-%          print ([opt.pat opt.fn '_' opt.detect '.ps'], '-dpsc2','-append')
-%     end 
-%      
-    %save results
-%     svfn=[opt.pat opt.fn '_' dat0.ch_list{1} '_' opt.detect  '_results.mat'];
-%     save(svfn , 'spindle','opt','stats')
-%     fprintf ('    sw >  saved  %s \n\n' , svfn )
-
-end
 
 
 elseif opt.parallel==1
 
 
-parfor i=1:length(dat.ch_list)
-   
-    
-    %Build single dat struct to run (parallel) detection:
-    dat0=dat;
-    dat0.csc=dat.csc(i,:); 
-    dat0.ch_list=dat.ch_list(i,:);
-   
-    opt0=opt;       
+    parfor i=1:length(dat.ch_list)
 
-    %% simple noise rejection
-    manualnoisecheck=0;
-    % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-    [opt0.noise,dat0]=sw_simple_noise_rejection(dat0,opt0.noiselim, manualnoisecheck);
 
-    %% filter & envelope
-    [dat0,opt0]= sw_get_env(dat0,opt0);
-   
+        %Build single dat struct to run (parallel) detection:
+        dat0=dat;
+        dat0.csc=dat.csc(i,:); 
+        dat0.ch_list=dat.ch_list(i,:);
 
-    %% run detections
-    [spindle0{i}]=sw_detect_spindle(dat0,opt0);
+        opt0=opt;       
 
-    %% basic analysis 
-    [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt0);
+        %% simple noise rejection
+        manualnoisecheck=0;
+        % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
+        [opt0.noise,dat0]=sw_simple_noise_rejection(dat0,opt0.noiselim, manualnoisecheck);
 
-    if opt0.plt
-    %% mk summary figure
-        [fh, fnchpdf0{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
-    else
-        fh=[];
+        %% filter & envelope
+        [dat0,opt0]= sw_get_env(dat0,opt0);
+
+
+        %% run detections
+        [spindle0{i}]=sw_detect_spindle(dat0,opt0);
+
+        %% basic analysis 
+        [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt0);
+
+        if opt0.plt
+        %% mk summary figure
+            [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
+        else
+            fh=[];
+        end
+
+
+
     end
-
-  
-
-end
 
 end 
 
