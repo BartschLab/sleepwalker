@@ -440,6 +440,8 @@ while i<length(allind)-1 % walk through all detection indices
         && ( tmp(1)-win0>0 )...
         && ~any( ismember( tmp , [opt.noise.ind]) ); 
         
+    
+       delta(j).stage='';
         
         switch abs(wavetype)
             case {1,2}
@@ -465,6 +467,7 @@ while i<length(allind)-1 % walk through all detection indices
 %                 delta(j).f=dat.f(tmp(3):tmp(6));
 %                 delta(j).raw=dat.csc(dat.csc(tmp(3):tmp(6));
 %       
+               
                 if abs(wavetype)==2 
                     delta(j).ind_peak2=tmp(5);
                     delta(j).ts_peak2=dat.ts(tmp(5));
@@ -506,8 +509,12 @@ while i<length(allind)-1 % walk through all detection indices
 %                 delta(j).f=dat.f(episode_start:episode_end);
 %                 delta(j).raw=dat.csc(episode_start:episode_end);  
                 
-        end       
-                
+        end    
+        
+        if isfield(dat,'scoring')
+             k= knnsearch(dat.scoring.epochlimits', delta(j).tsabsmax - (dat.scoring.epoch/2) );
+             delta(j).stage = dat.scoring.stage{k};
+        end   
                 
    
     
@@ -551,6 +558,8 @@ while i<length(allind)-1 % walk through all detection indices
     end
     
 end
+
+disp('') 
 
 if ~opt.verbose
 %     msg={''; ''; ['Detected ' num2str(length(delta)) ' delta waves out of ' num2str(max_n) ' threshold crossings!'] };

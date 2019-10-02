@@ -147,6 +147,16 @@ switch opt.ext
         dat.info.fn=[  opt.fn opt.ext];
         dat.info.recordingstart=datestr(EEG.etc.T0);
         dat.info.accessed=datestr(now);
+        
+        %add scoring for each timestamp if present
+        if any  (strcmp( unique({EEG.event.type}) ,{'Wake'}))
+            
+            dat.scoring.stage  = {EEG.event.type};
+            dat.scoring.epoch = mean(diff([EEG.event.latency]) /EEG.srate);
+            dat.scoring.epochlimits = [0:dat.scoring.epoch:dat.ts(end)];
+            
+        end
+        
 %%     add further custom load functions here, examples:
 %             case 'abf'    
 %                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  

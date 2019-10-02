@@ -276,89 +276,89 @@ while i<length(start_ind)-1
             &&  (nabove/totlen) >= 0.5...
             &&  ~any(ismember(tmp(1):tmp(2),[opt.noise.ind])) 
          
-    % apply local threshold for start & stop times changed from nsamples to time window  % make into function?
-    % we look for a local threshold within the local time window
-    nlook=dat.fs*opt.localwin;
+        % apply local threshold for start & stop times changed from nsamples to time window  % make into function?
+        % we look for a local threshold within the local time window
+        nlook=dat.fs*opt.localwin;
+
+        %start time
+        if tmp(1)>nlook %make sure we are nlook away from beginning of file
+
+            % start stop crossing or local min
+            k1=find( dat.env(tmp(1)-nlook : tmp(1)-1)<opt.startendlim &  dat.env(tmp(1)-(nlook-1):tmp(1))>opt.startendlim, 1,'last' );
+        else
+            k1=[];
+        end
+
+        if ~isempty(k1)
+            tmp2(1)=tmp(1)-(nlook-max(k1));
+        else
+            tmp2(1)=tmp(1);
+        end
+
+
+        % stop time
+        if tmp(2)<length(dat.env)-nlook
+            k2=find( dat.env(tmp(2):tmp(2)+nlook-1)>opt.startendlim &  dat.env(tmp(2)+1:tmp(2)+nlook)<opt.startendlim ,1,'first');
+        else
+            k2=[];
+        end
+
+        if ~isempty(k2)
+            tmp2(2)=min(k2)-1+tmp(2);
+        else
+            tmp2(2)=tmp(2);
+        end
+
+        % closest local minimum?
+        %     [m,k1]=findpeaks( -dat.env(tmp(jj,1)-100:tmp(jj,1)));
+        %     [m,k2]=findpeaks( -dat.env(tmp(jj,2):tmp(jj,2)+100));
+        %
+        %     tmp2(jj,1)=tmp(jj,1)-(100-max(k1));
+        %     tmp2(jj,2)=min(k2)-1+tmp(jj,2);
+        %disp([k1 k2]);
+
+        % check if new start/stop times do not include other detections
+        if detect && exist('spin','var')... 
+            && any (dat.ts(tmp(1)) > [spin.tsstart] &  dat.ts(tmp(1)) < [spin.tsstop] )
+
+            t0=dat.ts(tmp(1));
+            t1=dat.ts(tmp(2));
+
+            tmp_start=[spin.tsstart] ;
+            tmp_stop=[spin.tsstop] ;
+
+            disp('   sw > spindle overlap: merging start and stop times')
+            tmp(1)=find(dat.ts>=tmp_start(end),1,'first');
+
+
+
+            ispin=ispin-1;
+            %detect=0;
+        end
+
+
+
+
+        %% get final event properties!!
+        % all local maxima & minima
+        istart=tmp2(1);
+        istop=tmp2(2);
+
+        [mx0,mxk0]=findpeaks(  dat.f(tmp2(1):tmp2(2)) );
+        [mn0,mnk0]=findpeaks( -dat.f(tmp2(1):tmp2(2)) );
+
+        indallmax=tmp2(1)+mxk0-1;
+        indallmin=tmp2(1)+mnk0-1;
+
+        [~,mmxk]=max(mx0);
+        [~,mmnk]=max(mn0);
+
+        % absoulute local maximum & minimum
+        indabsmax=tmp2(1)+mxk0(mmxk)-1;
+        indabsmin=tmp2(1)+mnk0(mmnk)-1;
+
     
-    %start time
-    if tmp(1)>nlook %make sure we are nlook away from beginning of file
-        
-        % start stop crossing or local min
-        k1=find( dat.env(tmp(1)-nlook : tmp(1)-1)<opt.startendlim &  dat.env(tmp(1)-(nlook-1):tmp(1))>opt.startendlim, 1,'last' );
-    else
-        k1=[];
-    end
-    
-    if ~isempty(k1)
-        tmp2(1)=tmp(1)-(nlook-max(k1));
-    else
-        tmp2(1)=tmp(1);
-    end
-    
-    
-    % stop time
-    if tmp(2)<length(dat.env)-nlook
-        k2=find( dat.env(tmp(2):tmp(2)+nlook-1)>opt.startendlim &  dat.env(tmp(2)+1:tmp(2)+nlook)<opt.startendlim ,1,'first');
-    else
-        k2=[];
-    end
-        
-    if ~isempty(k2)
-        tmp2(2)=min(k2)-1+tmp(2);
-    else
-        tmp2(2)=tmp(2);
-    end
-    
-    % closest local minimum?
-    %     [m,k1]=findpeaks( -dat.env(tmp(jj,1)-100:tmp(jj,1)));
-    %     [m,k2]=findpeaks( -dat.env(tmp(jj,2):tmp(jj,2)+100));
-    %
-    %     tmp2(jj,1)=tmp(jj,1)-(100-max(k1));
-    %     tmp2(jj,2)=min(k2)-1+tmp(jj,2);
-    %disp([k1 k2]);
-    
-    % check if new start/stop times do not include other detections
-    if detect && exist('spin','var')... 
-        && any (dat.ts(tmp(1)) > [spin.tsstart] &  dat.ts(tmp(1)) < [spin.tsstop] )
-        
-        t0=dat.ts(tmp(1));
-        t1=dat.ts(tmp(2));
-        
-        tmp_start=[spin.tsstart] ;
-        tmp_stop=[spin.tsstop] ;
-        
-        disp('   sw > spindle overlap: merging start and stop times')
-        tmp(1)=find(dat.ts>=tmp_start(end),1,'first');
-       
-        
-        
-        ispin=ispin-1;
-        %detect=0;
-    end
-       
-          
-   
-    
-    %% get final event properties!!
-    % all local maxima & minima
-    istart=tmp2(1);
-    istop=tmp2(2);
-    
-    [mx0,mxk0]=findpeaks(  dat.f(tmp2(1):tmp2(2)) );
-    [mn0,mnk0]=findpeaks( -dat.f(tmp2(1):tmp2(2)) );
-    
-    indallmax=tmp2(1)+mxk0-1;
-    indallmin=tmp2(1)+mnk0-1;
-    
-    [~,mmxk]=max(mx0);
-    [~,mmnk]=max(mn0);
-    
-    % absoulute local maximum & minimum
-    indabsmax=tmp2(1)+mxk0(mmxk)-1;
-    indabsmin=tmp2(1)+mnk0(mmnk)-1;
-    
-    
-    
+        spin(ispin).stage='';
         spin(ispin).tsstart=dat.ts(tmp2(1));
         spin(ispin).tsstop=dat.ts(tmp2(2));
         
@@ -382,11 +382,17 @@ while i<length(start_ind)-1
         
         spin(ispin).freq=1/mean(diff(dat.ts(indallmax)));
         
+        if isfield(dat,'scoring')
+             k= knnsearch(dat.scoring.epochlimits', spin(ispin).tsabsmax - (dat.scoring.epoch/2) );
+             spin(ispin).stage = dat.scoring.stage{k};
+        end   
+        
         if opt.textoutput
       
-        fprintf ('   sw > %g spindle:   ts %g, amp=%g, f=%g, len=%g \n',...
+            fprintf ('   sw > %g spindle:   ts %g, amp=%g, f=%g, len=%g \n',...
             ispin, dat.ts(tmp2(1)), spin(ispin).amplitude, spin(ispin).freq, spin(ispin).length );
         end
+        
         %spindle(jj).instamp=abs (dat.hil(spindle(jj).indstart : spindle(jj).indstop));
         %spindle(jj).instfreq=(dat.instf(spindle(jj).indstart : spindle(jj).indstop));
         
@@ -431,7 +437,7 @@ while i<length(start_ind)-1
        
        % final manual check on detected events only
              pause
-        if opt.verbosePlus %verbosePlus = 1
+        if opt.verbosePlus %verbosePlus == 1
             str='0';
             
             while strcmp(str, '0')
@@ -483,6 +489,7 @@ while i<length(start_ind)-1
                %pause
             end
             %man.start=man.start+1;
+            man(ispin).stage='';
             man(ispin).tsstart=dat.ts(istart);
             man(ispin).tsstop=dat.ts(istop);
             man(ispin).tsabsmax=dat.ts(indabsmax);
@@ -495,6 +502,11 @@ while i<length(start_ind)-1
             man(ispin).length=dat.ts(istop)-dat.ts(istart);
             man(ispin).freq=1/mean(diff(dat.ts(indallmax)));
             
+            if isfield(dat,'scoring')
+                k= knnsearch(dat.scoring.epochlimits', man(ispin).tsabsmax - (dat.scoring.epoch/2) );
+            	man(ispin).stage = dat.scoring.stage{k};
+            end
+          
           
 
         end
