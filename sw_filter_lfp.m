@@ -13,7 +13,7 @@ if isfield (dat,'info')  % widepass
 
     else
         disp ([ '    sw > wide bandpass filtering...: '])
-        dat.csc= eegfilt(dat.csc,dat.fs,0.5,0);
+        dat.csc= eegfilt(dat.csc,dat.fs,0.25,0);
 
         switch  opt.detect
             case 'delta'       
