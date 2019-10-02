@@ -150,11 +150,11 @@ if opt.parallel==0
         [spindle0{i}]=sw_detect_spindle(dat0,opt);
 
         %% basic analysis 
-        [stats{i}]=sw_get_stats(dat0,spindle0,opt);
+        [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt);
 
         if opt.plt
         %% mk summary figure
-            [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0,stats,opt);
+            [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt);
         else
             fh=[];
         end
