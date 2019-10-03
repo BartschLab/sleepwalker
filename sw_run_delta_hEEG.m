@@ -43,13 +43,15 @@ end
 %check options  set to standard values if not set:
 opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'detect',   'delta';      % detect slow wave/delta events
-            'parallel'   1;
+            'parallel'   0;
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
+            'verbosePlus',   0;       % verbosePlus on|off [0|1]; eg: opt.verbose=0;
             'again',     1;           % do data filtering, rectifcation and zscoring again
             'load',      0;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      100;         % sampling rate to downsample to;  eg opt.reFs=500;
-            'filetype',  'ncs';       % data type
+            'filetype',  'set';       % data type
+            'widepass'  ,0;           %do widepass filtering before? > no by default, try to add to fiel prep!
             'filterband',[0.5 4];     % bandpass filter edges
             'plt',       1;           % generate summary figure and print pdf [0|1]
             'pltwin' ,    1;
@@ -59,7 +61,7 @@ opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'maxlen',    3;           % max length of slow wave/delta in sec
             'mingap',    0.5;           % min gap to seperate slow wave/delta
             'minamp',    25;          % min amplitude for slow wave/delta events in uV
-            'maxamp',    250;        % max amplitude for slow wave/delta events in uV
+            'maxamp',    500;        % max amplitude for slow wave/delta events in uV
             'detectlim', 3.0;         % detection limit in signal sd
             'startendlim', 1;       % start/end limit for start/end times in signal sd
             'noiselim',   25;         % exclude all signal with sd >= noiselim  
@@ -67,7 +69,7 @@ opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'lenbin', 0:0.1:3;
-            'ampbin', 0:5:200;
+            'ampbin', 0:5:500;
             'freqbin', [0:0.2:5]};        
                  
 for i=1:length(opt0)
@@ -113,9 +115,10 @@ else
     
 end
 
-
-%% wide bandpass filtering : 0.5- 30 Hz
-dat= sw_filter_lfp (dat,opt);
+if opt.widepass
+    %% wide bandpass filtering : 0.5- 30 Hz
+    dat= sw_filter_lfp (dat,opt);
+end
 
 %% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
@@ -133,8 +136,7 @@ if opt.parallel==0;
         dat0=dat;
         dat0.csc=dat.csc(i,:); 
         dat0.ch_list=dat.ch_list(i,:);
-
-
+       
 
         %% simple noise rejection
         manualnoisecheck=0;
@@ -146,14 +148,14 @@ if opt.parallel==0;
 
 
         %% run detections
-        [delta]=sw_detect_delta(dat0,opt);
+        [delta0{i}]=sw_detect_delta(dat0,opt);
 
         %% basic analysis 
-        [stats]=sw_get_stats(dat0,delta,opt);
+        [stats0{i}]=sw_get_stats(dat0,delta0{i},opt);
 
         if opt.plt
         %% mk summary figure
-            [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta,stats,opt);
+            [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta0{i},stats0{i},opt);
         else
             fh=[];
         end
@@ -168,7 +170,14 @@ if opt.parallel==0;
     end
    
 elseif opt.parallel==1
-
+    
+    
+    pj = gcp('nocreate');
+    if isempty(pj)
+        pj = parpool('local', 8);    
+    end
+    
+    
     parfor i=1:length(dat.ch_list)
 
 
@@ -201,8 +210,11 @@ elseif opt.parallel==1
         else
             fh=[];
         end
-
+      
     end
+    pause(10) %wait for clusters to finish?
+    
+    
 end
 
 %collect results into structure for easier readability
@@ -217,11 +229,16 @@ save(svfn , 'delta','opt','stats')
 fprintf ('    sw >  saved  %s \n\n' , svfn )
 
 % create final pdf with all results!
-fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
-for i=1:length(fnchpdf); fnchpdf{i}=[fnchpdf{i} '.pdf']; end
-append_pdfs (fnpdf,fnchpdf);
-
-%for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
+if length(fnchpdf)>1
+    fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
+    for i=1:length(fnchpdf)
+        fnchpdf{i}=[fnchpdf{i} '.pdf'];
+    end
+    append_pdfs (fnpdf,fnchpdf);
+    
+    
+end
+for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
 
 
 

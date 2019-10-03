@@ -59,7 +59,7 @@ opt0  =   {'signaltype',    'eeg';  % data type is human EEG
             'maxlen',    3;           % max length of spindle in sec
             'mingap',    0.25;           % min gap to seperate spindles
             'minamp',    10;          % min amplitude for spindle events in uV
-            'maxamp',    200;        % max amplitude for spindle events in uV
+            'maxamp',    250;        % max amplitude for spindle events in uV
             'detectlim', 1.5;         % detection limit in signal sd
             'startendlim', 0.5;       % start/end limit for start/end times in signal sd
             'noiselim',   35;         % exclude all signal with sd >= noiselim  
@@ -116,8 +116,12 @@ else
 end
 
 
-%% wide bandpass filtering : 0.5- 30 Hz
-dat= sw_filter_lfp (dat,opt);
+
+if opt.widepass
+    %% wide bandpass filtering : 0.5- 30 Hz
+    dat= sw_filter_lfp (dat,opt);
+end
+
 
 %% downsample data
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
@@ -175,7 +179,8 @@ if opt.parallel==0
 
 elseif opt.parallel==1
 
-
+    
+    
     parfor i=1:length(dat.ch_list)
 
 
@@ -211,6 +216,8 @@ elseif opt.parallel==1
 
 
     end
+    
+    
 
 end 
 
@@ -230,11 +237,14 @@ fprintf ('    sw >  saved  %s \n\n' , svfn )
 
 
 % create final pdf with all results!
-fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
-for i=1:length(fnchpdf); fnchpdf{i}=[fnchpdf{i} '.pdf']; end
-append_pdfs (fnpdf,fnchpdf);
-
-%for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
+if length(fnchpdf)>1
+    fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
+    for i=1:length(fnchpdf)
+        fnchpdf{i}=[fnchpdf{i} '.pdf'];
+    end
+    append_pdfs (fnpdf,fnchpdf);
+end
+for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
 
 
 
