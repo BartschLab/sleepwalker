@@ -133,7 +133,13 @@ switch opt.ext
         % start eeglab 
         eeglab;
         
-        EEG = pop_loadset( [opt.fn opt.ext], opt.pat);
+         EEG = pop_loadset( [opt.fn opt.ext], opt.pat);
+        
+         if isfield (opt, 'edf_ch')
+             
+             EEG = pop_select(EEG, 'channel', opt.edf_ch);
+%
+         end
         
         % convert EEG to dat
         dat.csc= EEG.data;
@@ -156,6 +162,9 @@ switch opt.ext
             dat.scoring.epochlimits = [0:dat.scoring.epoch:dat.ts(end)];
             
         end
+        
+        
+        
         
 %%     add further custom load functions here, examples:
 %             case 'abf'    
