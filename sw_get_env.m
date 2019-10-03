@@ -61,7 +61,17 @@ else
     waitbar(3/4,mh,msg0) ;drawnow;
     %sw_zscore(x,dim,mask,sigma)
     
-    dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2));%filter
+    EEG.data=dat.csc;
+    EEG.srate=dat.fs;
+    EEG.trials=[];
+    EEG.pnts=size(dat.csc,2);
+    EEG.event=[];
+    
+    [EEG] = pop_eegfiltnew(EEG, opt.filterband(1),opt.filterband(2)) ;
+    
+    %dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2));%filter
+    dat.f= EEG.data;
+    clear EEG
     
     %dat.f= eegfilt(dat.csc,dat.fs,opt.filterband(1),opt.filterband(2))';%filter
     
