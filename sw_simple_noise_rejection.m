@@ -22,8 +22,9 @@ function [noise,dat]=sw_simple_noise_rejection(varargin)
 % %------------------------------------------------------------------------
 %default noise threshold
 nthreshold = 25; % 25 SD of the input signal
-%deafault time windwo to exclude around each noise detection 
-win= 0.25; % in seconds
+
+%default time window to exclude around each noise detection 
+win= 1; % in seconds
 
 
 fprintf('\n   sw > sleepwalker noise rejection \n')
