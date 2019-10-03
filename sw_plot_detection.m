@@ -76,7 +76,7 @@ if opt.plt
     end
     
     %plot csc of events in blue (Julia)
-    if isfield (ev, 'tsstart') && isfield (ev, 'tsstop')
+    if isfield (ev, 'tsstart') && isfield (ev, 'tsstop') && ~strcmp(opt.signaltype,'eeg')
         if length(unique([ev.tsstart])) == length(unique([ev.tsstop]))
             strt = find(ismember(dat.ts, unique([ev.tsstart])));
             stp = find(ismember(dat.ts, unique([ev.tsstop])));
@@ -213,7 +213,7 @@ if opt.plt
          fnprnt=[opt.pat opt.fn '_' opt.detect ];
          
      end
-     savefig ([fnprnt '.fig'])
+     %savefig ([fnprnt '.fig'])
      
      % save to pdf file for later pdf combination 
      print ([fnprnt '.pdf'],'-dpdf')
