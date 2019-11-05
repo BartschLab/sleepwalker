@@ -141,10 +141,20 @@ switch opt.ext
 %
          end
         
-        % convert EEG to dat
-        dat.csc= EEG.data;
-        dat.fs=EEG.srate;
-        dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+        % id the data epoched? 
+        if ~isempty(EEG.epoch)
+            
+            dat.csc= reshape(EEG.data, size(EEG.data,1), size(EEG.data,3)*size(EEG.data,2) );
+            dat.fs=EEG.srate;
+            dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+        
+        else
+            
+            % convert EEG to dat
+            dat.csc= EEG.data;
+            dat.fs=EEG.srate;
+            dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+        end
         
         % get ch list 
         dat.ch_list={EEG.chanlocs.labels}';
@@ -155,11 +165,18 @@ switch opt.ext
         dat.info.accessed=datestr(now);
         
         %add scoring for each timestamp if present
-        if any  (strcmp( unique({EEG.event.type}) ,{'Wake'}))
+        if any  (strcmpi( unique({EEG.event.type}) ,{'Wake'})) || any (strcmpi( unique({EEG.event.type}) ,{'W'}))
             
             dat.scoring.stage  = {EEG.event.type};
             dat.scoring.epoch = mean(diff([EEG.event.latency]) /EEG.srate);
-            dat.scoring.epochlimits = [0:dat.scoring.epoch:dat.ts(end)];
+            lat0=EEG.event(1).latency;
+            latend=EEG.event(end).latency;
+            scorend= (latend- lat0)/EEG.srate ;
+            dat.scoring.epochlimits = 0:dat.scoring.epoch:scorend;
+            
+            
+            %% add W epochs as rejected
+            
             
         end
         
@@ -191,6 +208,6 @@ if s(1)>s(2)
 end
 
 
-disp(['    sw_load_LFP > loaded ' dat.info.fn   '!'])
+disp(['    sw_load_EEG > loaded ' dat.info.fn   '!'])
   
 
