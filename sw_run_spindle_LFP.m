@@ -128,7 +128,7 @@ dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
 % saving filtered data to fn_filt_event.mat
-[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
+[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
 %% simple noise rejection
 manualnoisecheck=0;
 % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);

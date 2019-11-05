@@ -39,7 +39,9 @@ end
 %% default values
 %check options  set to standard values if not set:
 opt0  =     {'detect',   'delta';     % detect slow wave/delta events
+             'signaltype', 'lfp';  
             'verbose',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
+            'verbosePlus',   0;           % verbose on|off [0|1]; eg: opt.verbose=0;
             'again',     0;           % do data filtering, rectifcation and zscoring again
             'load',      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
@@ -111,7 +113,7 @@ end
 dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
-[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
+[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
 
 %% simple noise rejection
 manualnoisecheck=0;
