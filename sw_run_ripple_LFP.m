@@ -122,7 +122,7 @@ end
 dat= sw_filter_lfp (dat, opt);
 
 %% downsample data
-[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat.csc,dat.ts,dat.fs,opt.reFs);
+[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
 
 
 %% basic noise rejection
