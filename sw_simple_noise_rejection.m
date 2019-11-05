@@ -17,7 +17,7 @@ function [noise,dat]=sw_simple_noise_rejection(varargin)
 
 % -brief changelog-
 % added windows around putative noise events 12/10/16, UB
-% added off option and efautl values 14/05/18, UB
+% added off option and default values 14/05/18, UB
 
 % %------------------------------------------------------------------------
 %default noise threshold

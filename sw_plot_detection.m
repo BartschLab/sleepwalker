@@ -156,7 +156,7 @@ if opt.plt
     
    
   
-    %%
+    %% wave triggered average
     subplot(5,2,7)
     plot(stats.sta_t,stats.sta_s,'r')
     title('Wave triggered average')
@@ -166,10 +166,13 @@ if opt.plt
         case 'spindle'
             axis([-0.5 0.5 -100 100]);
         case 'delta'
-            ly=min(stats.sta_s)+(min(stats.sta_s)/100*20);
-            hy=max(stats.sta_s)+(max(stats.sta_s)/100*20);
-            if isreal(ly) && isreal(hy)
-                axis([-0.5 0.5  ly hy]);
+            ly=min(stats.sta_s)+(min(stats.sta_s)/100*50);
+            hy=max(stats.sta_s)+(max(stats.sta_s)/100*50);
+            %disp (dat.ch_list)
+            if isreal(ly) && isreal(hy)  && ly<0 && hy>0
+                    axis([-0.5 0.5  ly hy]);           
+            else
+                    axis([-0.5 0.5  -opt.maxamp/2 opt.maxamp/2]);
             end
     end
     box off
@@ -205,14 +208,22 @@ if opt.plt
      
      
      %print ([opt.pat opt.fn '_' opt.detect '.pdf'],'-dpdf','-painters')
+     if isfield (opt,'resultsdn')
+         dnprnt=opt.resultsdn;
+     else
+         dnprnt=opt.pat;
+     end
      
      if  isfield (dat, 'ch_list')
-         fnprnt= [opt.pat opt.fn '_' dat.ch_list{1} '_' opt.detect ];
+         fnprnt= [ dnprnt opt.fn '_' dat.ch_list{1} '_' opt.detect ];
          
      else
-         fnprnt=[opt.pat opt.fn '_' opt.detect ];
+         fnprnt=[ dnprnt opt.fn '_' opt.detect ];
          
      end
+     
+     
+     
      %savefig ([fnprnt '.fig'])
      
      % save to pdf file for later pdf combination 

@@ -180,6 +180,16 @@ if opt.parallel==0
 elseif opt.parallel==1
 
     
+    pj = gcp('nocreate');
+    if isempty(pj)
+        if isfield(opt, 'numparworkers')
+             pj = parpool('local', opt.numparworkers);
+        else
+             nc=feature('numcores');
+             pj = parpool('local', nc/2);    
+        end
+    end
+    spindle0=cell(length(dat.ch_list),1);
     
     parfor i=1:length(dat.ch_list)
 
@@ -189,7 +199,8 @@ elseif opt.parallel==1
         dat0.csc=dat.csc(i,:); 
         dat0.ch_list=dat.ch_list(i,:);
 
-        opt0=opt;       
+        opt0=opt;
+        delta0=cell(1);
 
         %% simple noise rejection
         manualnoisecheck=0;
@@ -201,17 +212,32 @@ elseif opt.parallel==1
 
 
         %% run detections
-        [spindle0{i}]=sw_detect_spindle(dat0,opt0);
-
-        %% basic analysis 
-        [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt0);
-
-        if opt0.plt
-        %% mk summary figure
-            [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
-        else
-            fh=[];
+        try 
+            [spindle0{i}]=sw_detect_spindle(dat0,opt0);
+        catch me 
+            spindle0{i}=me;
+            %disp (dat.ch_list)
+            %disp (me)
         end
+        
+        
+        
+        if isstruct (spindle0{i})
+            %% basic analysis 
+            [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt0);
+
+            if opt0.plt
+            %% mk summary figure
+                [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
+            else
+                fh=[];
+            end
+         else
+            stats0{i}=struct;
+            %fnchpdf{i}='';
+            
+        end
+        
 
 
 
@@ -223,29 +249,44 @@ end
 
 
 
-%collect results into structure for easier readability
+%% collect results into structure for easier readability
 
 for i=1:length(spindle0)
     spindle.(dat.ch_list{i})=spindle0{i};
     stats.(dat.ch_list{i})=stats0{i};
 end
 
-%save results  
-svfn=[opt.pat opt.fn '_' opt.detect  '_results.mat'];
-save(svfn , 'spindle','opt','stats')
-fprintf ('    sw >  saved  %s \n\n' , svfn )
+%% save results
+if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
+    if ~exist(opt.resultsdn)
+       mkdir(opt.resultsdn)
+    end
+    svdn=opt.resultsdn;
+else
+    svdn=opt.pat;
+end
 
+
+if  isfield(opt, 'id')      
+    svfn=[svdn opt.id '_'  opt.detect  '_results.mat'];
+else
+    svfn=[svdn opt.fn '_'  opt.detect  '_results.mat'];
+end
+
+save(svfn , opt.detect ,'opt','stats')
+fprintf ('    sw >  saved  %s \n\n' , svfn )
 
 % create final pdf with all results!
 if length(fnchpdf)>1
-    fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
+    fnpdf=[svdn opt.fn '_' opt.detect  '_all_results.pdf'];
     for i=1:length(fnchpdf)
         fnchpdf{i}=[fnchpdf{i} '.pdf'];
     end
     append_pdfs (fnpdf,fnchpdf);
+    
+    
 end
 for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
-
 
 
 

@@ -1,9 +1,10 @@
 function [opt,delta,stats,fh] = sw_run_delta_LFP(varargin)
 % [rip] = run_ripple_LFP(dat, opt)
-% top level function to perform ripple detection 
+% top level function to perform slow wave and spindle detection on the same
+% file
 % inputs: 
 %        1) dat -  data input which can be either
-%               a) string dat='C:/lfpdata/rec001.ncs' or
+%               a) string dat='C:/eegdata/rec001.edf' or
 %               b) data structure with the following necessary fields:
 %                   dat.csc, dat.ts, dat.fs
 %        2) opt -  options structure with options for detection routine, see
@@ -15,8 +16,8 @@ fprintf ('   sleep walker slow/delta wave detection \n\n'  )
 
 
 if nargin<1
-   eval  ( [ 'help run_delta_LFP' ]) 
-   error ( 'sleepwalker error : no arguments for run_delta_LFP! \n   Check the .m-file header for help!' )
+   eval  ( [ 'help run_delta_EEG' ]) 
+   error ( 'sleepwalker error : no arguments for run_delta_EEG! \n   Check the .m-file header for help!' )
    
 elseif nargin<2
     dat=varargin{1};
@@ -28,7 +29,7 @@ elseif nargin==2
     
 else
     eval  ( [ 'help run_delta_LFP' ]) 
-    error ( ' sleepwalker error: wrong number of arguments for run_delta_LFP! \n   Check the .m-file header for help!')  
+    error ( ' sleepwalker error: wrong number of arguments for run_delta_EEG! \n   Check the .m-file header for help!')  
 end
 
 

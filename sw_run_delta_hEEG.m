@@ -59,9 +59,9 @@ opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'localwin',  0.5;         % window to find beginning and end of event with local threshold
             'minlen',    0.25;        % min length of slow wave/delta in sec
             'maxlen',    3;           % max length of slow wave/delta in sec
-            'mingap',    0.5;           % min gap to seperate slow wave/delta
+            'mingap',    1;           % min gap to seperate slow wave/delta
             'minamp',    25;          % min amplitude for slow wave/delta events in uV
-            'maxamp',    500;        % max amplitude for slow wave/delta events in uV
+            'maxamp',    500;         % max amplitude for slow wave/delta events in uV
             'detectlim', 3.0;         % detection limit in signal sd
             'startendlim', 1;       % start/end limit for start/end times in signal sd
             'noiselim',   25;         % exclude all signal with sd >= noiselim  
@@ -174,19 +174,26 @@ elseif opt.parallel==1
     
     pj = gcp('nocreate');
     if isempty(pj)
-        pj = parpool('local', 8);    
+        if isfield(opt, 'numparworkers')
+             pj = parpool('local', opt.numparworkers);
+        else
+             nc=feature('numcores');
+             pj = parpool('local', nc/2);    
+        end
     end
     
-    
+    %dat.ch_list = dat.ch_list(1:4);
+    delta0=cell(length(dat.ch_list),1);
+    stats0=cell(length(dat.ch_list),1);
     parfor i=1:length(dat.ch_list)
 
 
-        %Build single dat struct to run detection:
+        %Build single channel dat struct to run detection:
         dat0=dat;
         dat0.csc=dat.csc(i,:); 
         dat0.ch_list=dat.ch_list(i,:);
         opt0=opt; 
-
+      
 
 
         %% simple noise rejection
@@ -199,38 +206,67 @@ elseif opt.parallel==1
 
 
         %% run detections
-        [delta0{i}]=sw_detect_delta(dat0,opt0);
-
-        %% basic analysis 
-        [stats0{i}]=sw_get_stats(dat0,delta0{i},opt0);
-
-        if opt.plt
-        %% mk summary figure
-            [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta0{i},stats0{i},opt0);
-        else
-            fh=[];
+        try 
+           [delta0{i}]=sw_detect_delta(dat0,opt0);
+        catch me
+           delta0{i}=me;
         end
-      
+        
+        
+        if isstruct (delta0{i})
+            %% basic analysis 
+            [stats0{i}]=sw_get_stats(dat0,delta0{i},opt0);
+
+            if opt.plt
+            %% mk summary figure
+                [fh, fnchpdf{i}]= sw_plot_detection(dat0,delta0{i},stats0{i},opt0);
+            else
+                fh=[];
+            end
+    %         delta1=struct;
+    %         delta1.(dat.ch_list(i,:)).delta=delta0{i}
+            %pause(10) %waiting for async finishes?
+        else
+            stats0{i}=struct;
+        end
+        
+        
     end
-    pause(10) %wait for clusters to finish?
+    %pause(20)
     
     
 end
 
-%collect results into structure for easier readability
+%% collect results into structure for easier readability
 for i=1:length(delta0)
     delta.(dat.ch_list{i})=delta0{i};
     stats.(dat.ch_list{i})=stats0{i};
 end
 
-%save results
-svfn=[opt.pat opt.fn '_'  opt.detect  '_results.mat'];
-save(svfn , 'delta','opt','stats')
+
+%% save results
+if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
+    if ~exist(opt.resultsdn)
+       mkdir(opt.resultsdn)
+    end
+    svdn=opt.resultsdn;
+else
+    svdn=opt.pat;
+end
+
+
+if  isfield(opt, 'id')      
+    svfn=[svdn opt.id '_'  opt.detect  '_results.mat'];
+else
+    svfn=[svdn opt.fn '_'  opt.detect  '_results.mat'];
+end
+
+save(svfn , opt.detect,'opt','stats')
 fprintf ('    sw >  saved  %s \n\n' , svfn )
 
 % create final pdf with all results!
 if length(fnchpdf)>1
-    fnpdf=[opt.pat opt.fn '_' opt.detect  '_all_results.pdf'];
+    fnpdf=[svdn opt.fn '_' opt.detect  '_all_results.pdf'];
     for i=1:length(fnchpdf)
         fnchpdf{i}=[fnchpdf{i} '.pdf'];
     end
