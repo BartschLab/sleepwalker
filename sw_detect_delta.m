@@ -71,7 +71,7 @@ posneg=posneg(srti);
 %opt.verbose=1;
 if opt.verbose
     
-    
+    close all hidden
     % plot all data and candiate crossings in one figure
     figure(1)
     clf
@@ -94,6 +94,9 @@ if opt.verbose
     plot(dat.ts,dat.z+10,'color',[.5 .5 .5]);
     kc=ismember(dat.csc ,opt.clipping);
     plot(dat.ts(kc),dat.z(kc)+10,'.', 'color',[.9 .5 .5]);
+    
+    kind=[opt.noise.ind];
+    plot(dat.ts(kind),dat.z(kind)+10,'.', 'color',[.3 .3 .3]);
     
     %plot(dat.ts,dat.fz+20,'color',[.7 .7 .7]);
     plot(dat.ts,ones(size(dat.ts))*opt.detectlim,'r')
@@ -134,6 +137,7 @@ end
 
 j=1;
 i=1;
+
 
 if opt.verbose && isfield(opt,'startind')
     %j=opt.startind;
@@ -270,11 +274,11 @@ while i<length(allind)-1 % walk through all detection indices
                 tmp(4)=next_peak( dat.env(tmp(1):tmp(1)+win0),tmp(1),'minfwd');  % min 
 
                 tmp(5)=next_peak( dat.env(tmp(2):tmp(2)+win0),tmp(2),'maxfwd');  % max
-                tmp(6)=next_peak( dat.env(tmp(2):tmp(2)+win0),tmp(2) ,'minfwd'); %end
+                tmp(6)=next_peak( dat.env(tmp(2):tmp(2)+win0),tmp(2) ,'minfwd'); % end
 
-                amp0= sqrt(  ( dat.env(tmp(4)) - dat.env(tmp(3)) )^2 )*dat.fzstd;%amp start - min
-                amp= sqrt(  ( dat.env(tmp(4)) - dat.env(tmp(5)) )^2 )*dat.fzstd;%amp min -max
-                amp2= sqrt(  ( dat.env(tmp(5)) - dat.env(tmp(6)) )^2 )*dat.fzstd;%amp max-end
+                amp0= sqrt(  ( dat.env(tmp(4)) - dat.env(tmp(3)) )^2 )*dat.fzstd;% amp start - min
+                amp= sqrt(  ( dat.env(tmp(4)) - dat.env(tmp(5)) )^2 )*dat.fzstd; % amp min - max
+                amp2= sqrt(  ( dat.env(tmp(5)) - dat.env(tmp(6)) )^2 )*dat.fzstd;% amp max - end
 
                 len=dat.ts(tmp(6))-dat.ts(tmp(3));
                 dt= dat.ts(tmp(5))-dat.ts(tmp(4)); 
@@ -292,6 +296,7 @@ while i<length(allind)-1 % walk through all detection indices
                 amp0= sqrt(  ( dat.env(tmp(4)) - dat.env(tmp(3)) )^2 )*dat.fzstd;
                 amp= sqrt(  ( dat.env(tmp(5)) - dat.env(tmp(4)) )^2 )*dat.fzstd;
                 amp2= sqrt(  ( dat.env(tmp(5)) - dat.env(tmp(6)) )^2 )*dat.fzstd;
+                
                 len=dat.ts(tmp(6))-dat.ts(tmp(3));
                 maxval=max (abs ( [max(dat.csc(tmp(3):tmp(6))) min(dat.csc(tmp(3):tmp(6))) ]) );
 
@@ -392,7 +397,7 @@ while i<length(allind)-1 % walk through all detection indices
     end
 
 
-    if opt.verbose && ( tmp(1)-win0>0 )
+    if opt.verbose && ( tmp(1)-win0>0 ) && (tmp(1)-(win0*3) > 0) && (tmp(1)+(win0*3) < length(dat.env) )
         %disp(['check threshold crossing: ' num2str(i) ]);
         hold on 
         if abs(wavetype)==1 
@@ -432,13 +437,12 @@ while i<length(allind)-1 % walk through all detection indices
     
    % check if criteria apply
    % added minlen 13/08/2012, UB
-    if (amp>=opt.minamp)...
-        && (amp<opt.maxamp)...
-        && (amp>opt.minamp)...
-        && (len>=opt.minlen)...
-        && (len<=opt.maxlen)...
-        && ( tmp(1)-win0>0 )...
-        && ~any( ismember( tmp , [opt.noise.ind]) ); 
+   
+    test_props= [ (amp>=opt.minamp) (amp<=opt.maxamp) ...
+                  (len>=opt.minlen) (len<=opt.maxlen) ( tmp(1)-win0>0 )...
+                  ~any( ismember( tmp , [opt.noise.ind])) ];
+                  
+    if all(test_props)
         
     
        delta(j).stage='';
@@ -536,9 +540,19 @@ while i<length(allind)-1 % walk through all detection indices
         j=j+1;
         %detect=1;
     else
+      
         if opt.verbose && ( tmp(1)-win0>0 )
-            fprintf([  '     amplitude criteria not fulfilled! \n  -  \n'] ); 
+            
+            %(amp>=opt.minamp) (amp<opt.maxamp) ...
+            % (len>=opt.minlen) (len<=opt.maxlen) ( tmp(1)-win0>0 )...
+            %      ~any( ismember( tmp , [opt.noise.ind]))
+            
+            fprintf(  '   sw > criteria not fulfilled! \n' ); 
+            fprintf(  '        > >=minamp  <=maxmap \n');
+            fprintf(  '        >     %d       %d    \n',test_props(1:2))
           
+            fprintf(  '        > >=minlen <=maxlen isnoise \n' )
+            fprintf(  '        >    %d        %d      %d   \n', test_props (3:5))
             pause
         end
         %i=1+1;
