@@ -188,7 +188,7 @@ while i<length(start_ind)-1
         %rip_gap=dat.ts(start_ind(i+1))-dat.ts(stop_ind(i));
         
         % but are there other events close by?  combine into one if yes       
-        while  (dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) <= opt.mingap) && (i+ii+1 <= max_n)             
+        while (i+ii+1 <= max_n) && (dat.ts(start_ind(i+ii+1))-dat.ts(stop_ind(i+ii)) <= opt.mingap)             
             gap0=dat.ts(start_ind(i+ii+1)) - dat.ts(stop_ind(i+ii));
             
             if (opt.verbose || opt.verbosePlus) && ii>0
@@ -269,7 +269,8 @@ while i<length(start_ind)-1
                 (amp0*dat.fzstd<opt.maxamp) &&...            %(amp0<opt.noiselim) && ...                
                 (100/totlen)*nabove >= perc_above_thr  && ...    % check if signal is at least 50% of the time above threshold
                 totlen/dat.fs <  opt.maxlen && ...
-                totlen/dat.fs >  opt.minlen      
+                totlen/dat.fs >  opt.minlen    && ...
+                tmp_stop < length(dat.csc)- dat.fs
                                                           
                   
                 % move indices forward  if properties are ok
