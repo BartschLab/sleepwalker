@@ -82,6 +82,16 @@ end
 pltwin=0.2;    % size of the plotting window in verbose mode
 locthrwin=0.1; %  local threshold window
 
+%% save results
+if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
+    if ~exist(opt.resultsdn)
+       mkdir(opt.resultsdn)
+    end
+    svdn=opt.resultsdn;
+else
+    svdn=opt.pat;
+end
+
 
 %% load data
 
@@ -244,15 +254,6 @@ for i=1:length(delta0)
 end
 
 
-%% save results
-if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
-    if ~exist(opt.resultsdn)
-       mkdir(opt.resultsdn)
-    end
-    svdn=opt.resultsdn;
-else
-    svdn=opt.pat;
-end
 
 
 if  isfield(opt, 'id')      

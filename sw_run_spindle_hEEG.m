@@ -77,6 +77,19 @@ for i=1:length(opt0)
     end
 end
 
+
+%% save results
+if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
+    if ~exist(opt.resultsdn)
+       mkdir(opt.resultsdn)
+    end
+    svdn=opt.resultsdn;
+else
+    svdn=opt.pat;
+end
+
+
+%%
 % to add
 % some other settings:
 % pltwin=0.2;    % size of the plotting window in verbose mode
@@ -256,15 +269,7 @@ for i=1:length(spindle0)
     stats.(dat.ch_list{i})=stats0{i};
 end
 
-%% save results
-if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
-    if ~exist(opt.resultsdn)
-       mkdir(opt.resultsdn)
-    end
-    svdn=opt.resultsdn;
-else
-    svdn=opt.pat;
-end
+
 
 
 if  isfield(opt, 'id')      
