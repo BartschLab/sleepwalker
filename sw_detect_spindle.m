@@ -2,7 +2,7 @@ function [spin]=sw_detect_spindle(dat,opt)
 %% ------------------------------------------------------------------------
 %  [spin,dat,dat,dat.ts]=sw_detect_spindle(dat,opt)
 %
-% Function to detect spindel events in a lfp trace.
+% Function to detect spindle events in a lfp trace.
 %
 % The input signal is an envelope of power (raw signal is zscored -mean removed,
 % divided by sd-, rectified, spline fitted envelope generated)

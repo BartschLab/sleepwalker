@@ -1,11 +1,11 @@
 function dat= sw_filter_lfp (dat, opt)
 % function to filter lfp before downsampling 
+
 % check for previously filtered data
-
-
 if isfield (dat,'info')  % widepass
     
-    if exist([ opt.pat  dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'],'file')==2 && opt.load==1
+    if isfield (opt,'pat') && isfield (opt,'detect') && isfield (dat,'info') &&  ... 
+       exist([ opt.pat  dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'],'file')==2 && opt.load==1
         
             
         load([ opt.pat dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat']);
@@ -45,7 +45,7 @@ if isfield (dat,'info')  % widepass
         dat.csc= EEG.data;
         clear EEG    
     
-        if opt.save  % save filtered data to mat file for faster re-loading
+        if isfield (opt,'save') && opt.save  % save filtered data to mat file for faster re-loading
             % 
             disp ([ '   sw > saving wide bandpass filtered data to: ' dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat' ])
             save([ opt.pat dat.info.fn(1:end-4) '_' opt.detect  '_widepass.mat'],'dat','-v7.3')

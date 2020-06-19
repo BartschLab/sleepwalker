@@ -12,11 +12,12 @@ fname='data/human_eeg3.edf';
 % general options
 opt.signaltype='eeg';
 opt.filetype='edf';
-opt.parallel=1;
+opt.parallel=0;
 %opt.edf_ch={'C3'};
 %opt.ts=[1 100000];
 opt.load=1;
 
+opt.edf_ch={'C3','C4'};
 
 %% some delta options
 optd=opt;

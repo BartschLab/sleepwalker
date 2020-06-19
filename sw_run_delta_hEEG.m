@@ -63,9 +63,9 @@ opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'minamp',    25;          % min amplitude for slow wave/delta events in uV
             'maxamp',    500;         % max amplitude for slow wave/delta events in uV
             'detectlim', 3.0;         % detection limit in signal sd
-            'startendlim', 1;       % start/end limit for start/end times in signal sd
+            'startendlim', 1;         % start/end limit for start/end times in signal sd
             'noiselim',   25;         % exclude all signal with sd >= noiselim  
-            'clipping',  [-inf inf];  % raw uV value that indicates clipping ( = max range )
+            'clipping',  [inf];       % raw uV value that indicates clipping ( = max range )
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
             'lenbin', 0:0.1:3;
@@ -82,15 +82,6 @@ end
 pltwin=0.2;    % size of the plotting window in verbose mode
 locthrwin=0.1; %  local threshold window
 
-%% save results
-if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
-    if ~exist(opt.resultsdn)
-       mkdir(opt.resultsdn)
-    end
-    svdn=opt.resultsdn;
-else
-    svdn=opt.pat;
-end
 
 
 %% load data
@@ -125,6 +116,16 @@ else
     
 end
 
+%% save results
+if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
+    if ~exist(opt.resultsdn)
+       mkdir(opt.resultsdn)
+    end
+    svdn=opt.resultsdn;
+else
+    svdn=opt.pat;
+end
+
 if opt.widepass
     %% wide bandpass filtering : 0.5- 30 Hz
     dat= sw_filter_lfp (dat,opt);
@@ -139,9 +140,8 @@ manualnoisecheck=0;
 
 if opt.parallel==0;
     
-    for i=1:length(dat.ch_list)
-        datall=dat;
-
+    for i=1:size(dat.csc,1)
+        
         %Build single dat struct to run detection:
         dat0=dat;
         dat0.csc=dat.csc(i,:); 
@@ -149,9 +149,11 @@ if opt.parallel==0;
        
 
         %% simple noise rejection
-        manualnoisecheck=0;
+      
+        noisewin = 1;
         % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck);
+        
+        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck, noisewin, opt.clipping);
 
         %% filter & envelope
         [dat0,opt]= sw_get_env(dat0,opt);
@@ -249,8 +251,10 @@ end
 
 %% collect results into structure for easier readability
 for i=1:length(delta0)
-    delta.(dat.ch_list{i})=delta0{i};
-    stats.(dat.ch_list{i})=stats0{i};
+    
+    delta.(matlab.lang.makeValidName (dat.ch_list{i}) )=delta0{i};
+    stats.(matlab.lang.makeValidName (dat.ch_list{i}))=stats0{i};
+    
 end
 
 

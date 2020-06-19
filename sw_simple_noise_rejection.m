@@ -9,13 +9,17 @@ function [noise,dat]=sw_simple_noise_rejection(varargin)
 %  inputs: dat = data structure
 %           nthreshold = noise threshold (as squared
 %           view = flag for reviewing detected noise manually [0/1]
-%  example: [noise]=sw_simple_noise_rejection(dat, nthreshold, view)      
+%  example: [noise]=sw_simple_noise_rejection(dat, nthreshold, view)  
+%  [noise,dat]=sw_simple_noise_rejection(dat,opt.noiselim, view, manualnoisecheck, opt.clipping);
 %  outputs:
+%          noise  =  noise struct with indices, start, end tiems for nosie
+%                   epochs
 %
 %(c) Ullrich Bartsch, University of Bristol 2014
 % ubartsch(at)gmail.com
 
 % -brief changelog-
+% added saturation detection: 05/05/2020
 % added windows around putative noise events 12/10/16, UB
 % added off option and default values 14/05/18, UB
 
@@ -42,7 +46,8 @@ if nargin<1
    
 elseif nargin==1
     dat=varargin{1};% data structure provided
-    view=0;         % set no manual review
+    manreview=0;         % set no manual review
+    win=1;
     fprintf('   sw > using standard values: threshold = %g,  no manual review. \n', nthreshold) 
 
     
@@ -50,23 +55,32 @@ elseif nargin==2
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
     fprintf('   sw > using custom value: threshold = %g,  no manual review. \n', nthreshold) 
-    view=0;         % set no manual review
+    manreview=0;         % set no manual review
+    win=1;
     
 elseif nargin==3
     dat=varargin{1}; % data structure
     nthreshold=varargin{2}; % threshold provided
-    view=varargin{3}; 
-    fprintf('   sw > using custom value: threshold= %g,  manual review=  %d \n', nthreshold, view) 
+    manreview=varargin{3}; 
+    win=1;
+    fprintf('   sw > using custom value: threshold= %g,  manual review=  %d \n', nthreshold, manreview) 
     
 elseif nargin==4
     
         dat=varargin{1}; % data structure
         nthreshold=varargin{2}; % threshold provided
-        view=varargin{3}; 
+        manreview=varargin{3}; 
         win=varargin{4};
-        fprintf('   sw > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, view, win) 
+        fprintf('   sw > using custom value: threshold= %g, noise window= %g,  manual review=  %d \n', nthreshold, manreview, win) 
 
+elseif nargin==5
 
+        dat=varargin{1}; % data structure
+        nthreshold=varargin{2}; % threshold provided
+        manreview=varargin{3}; 
+        win=varargin{4};
+        satval = varargin{5}; 
+        fprintf('   sw > using custom value: threshold= %g, noise window= %g,  manual review=  %d , saturated value = %g \n', nthreshold, manreview, win, satval) 
    
 
 else
@@ -75,47 +89,80 @@ else
      
 end
 
+%% add saturated signal as noise if option if selected
+%satval=499; testing
+if exist('satval')
+    noise0 = (dat.csc>=satval) | (dat.csc<=-satval);
+end 
+length(find(noise0))    
+
+
 %% zscore the broadband signal and create logical mask to exclude high SD data points
 zcsc=zscore((dat.csc).^2);
-noise0=(zcsc>nthreshold);
+noise1 = (zcsc>nthreshold);
 
-nstarti = find (zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
-nstopi = find  (zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold );
+noise2 = noise0 | noise1;
 
-if length(nstarti)>length(nstopi) && nstarti(end) > nstopi (end) && length(zcsc) - nstarti(end) < (dat.fs * 60 *60) 
-    nstopi=[nstopi length(zcsc)];
-else 
-    
+
+%% get start and stop indices for noise periods
+
+%nstarti = find (zcsc(1:end-1)<nthreshold & zcsc(2:end)>nthreshold );
+%nstopi =  find (zcsc(1:end-1)>nthreshold & zcsc(2:end)<nthreshold );
+% 
+% if length(nstarti)>length(nstopi) && nstarti(end) > nstopi (end) && length(zcsc) - nstarti(end) < (dat.fs * 60 *60) 
+%     
+%     nstopi=[nstopi length(zcsc)]; 
+%     
+% end
+nstarti=[];
+
+% updated to use findpeaks on logical vector, UB 04/05/2020
+[pks,locs,w] = findpeaks(double(noise2));
+for i=1:length(pks)
+    nstarti(i) = locs(i);
+    nstopi(i)= nstarti(i) + w(i);
 end
+   
+% check in plot
+% figure(100)
+% plot(dat.ts, sqrt (dat.csc.^2) )
+% hold on 
+% 
+% plot(dat.ts(noise2), sqrt( dat.csc(noise2).^2 ),'.r')
+% hold off
+
+
 nswin=round(win*dat.fs);
 
 if ~isempty(nstarti)
-%%
-for i=1:length(nstarti)
-    tmp1 = nstarti(i) -round(win*dat.fs);
-    if tmp1<1; tmp1=1; end;
-    nstart2(i)=tmp1;
-    
-    tmp2=nstopi(i);
-    tmp2=tmp2+round(dat.fs*win);
-    if tmp2>length(dat.csc);
-        tmp2=length(dat.csc);
-    end;
-    nstop2(i)=tmp2;
-end
+%% check for indices plus noise window when that are out of bounds
+    for i=1:length(nstarti)
+        tmp1 = nstarti(i) - nswin;
+        if tmp1<1
+            tmp1=1;
+        end
+        nstart2(i)=tmp1;
+
+        tmp2=nstopi(i);
+        tmp2=tmp2+nswin;
+        if tmp2>length(dat.csc)
+            tmp2=length(dat.csc);
+        end
+        nstop2(i)=tmp2;
+    end
 %% remove short epochs of noise?
-% dns=diff(nstart2);
-% kdns=find(dns<nswin);
-% nstart2(kdns+1)=[];
-% 
-% dns=diff(nstop2);
-% kdns=find(dns<nswin);
-% nstop2(kdns+1)=[];
+    % dns=diff(nstart2);
+    % kdns=find(dns<nswin);
+    % nstart2(kdns+1)=[];
+    % 
+    % dns=diff(nstop2);
+    % kdns=find(dns<nswin);
+    % nstop2(kdns+1)=[];
 
 
-%figure(2)
-%plot(dat.ts,zcsc,'k')
-%plot(dat.ts,dat.csc)
+    %figure(2)
+    %plot(dat.ts,zcsc,'k')
+    %plot(dat.ts,dat.csc)
 end
 
 %%
@@ -123,7 +170,7 @@ if any(noise0)
 
     %% review noise manually
 
-    if view
+    if manreview
         % manual review of detected noise
         
 

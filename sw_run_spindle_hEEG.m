@@ -78,16 +78,6 @@ for i=1:length(opt0)
 end
 
 
-%% save results
-if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
-    if ~exist(opt.resultsdn)
-       mkdir(opt.resultsdn)
-    end
-    svdn=opt.resultsdn;
-else
-    svdn=opt.pat;
-end
-
 
 %%
 % to add
@@ -97,8 +87,7 @@ end
 
 
 %% load data
-
-%% here we load all edf channels and process them in sequence, unless edf_ch is set:
+% here we load all edf channels and process them in sequence, unless edf_ch is set:
 
 if  ischar(dat)
     % string input : load from file
@@ -130,6 +119,17 @@ end
 
 
 
+%% save results
+if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
+    if ~exist(opt.resultsdn)
+       mkdir(opt.resultsdn)
+    end
+    svdn=opt.resultsdn;
+else
+    svdn=opt.pat;
+end
+
+%%
 if opt.widepass
     %% wide bandpass filtering : 0.5- 30 Hz
     dat= sw_filter_lfp (dat,opt);
@@ -156,8 +156,9 @@ if opt.parallel==0
 
         %% simple noise rejection
         manualnoisecheck=0;
+        noisewin=1;
         % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck);
+        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck, noisewin, opt.clipping);
 
         %% filter & envelope
         [dat0,opt]= sw_get_env(dat0,opt);
@@ -265,8 +266,8 @@ end
 %% collect results into structure for easier readability
 
 for i=1:length(spindle0)
-    spindle.(dat.ch_list{i})=spindle0{i};
-    stats.(dat.ch_list{i})=stats0{i};
+    spindle.(matlab.lang.makeValidName ( dat.ch_list{i}) )=spindle0{i} ;
+    stats.(matlab.lang.makeValidName ( dat.ch_list{i}) ) =stats0{i};
 end
 
 

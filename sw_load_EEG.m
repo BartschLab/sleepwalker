@@ -1,5 +1,5 @@
-function [dat] = sw_load_LFP (opt)
-% [dat] = detect_load_LFP (opt)
+function [dat] = sw_load_EEG (opt)
+% [dat] = detect_load_EEG (opt)
 %--------------------------------------------------------------------------
 % function to load LFP data 
 % add custom load routines as needed
@@ -11,13 +11,16 @@ function [dat] = sw_load_LFP (opt)
 %                         eg opt.fn='csc1';
 %             opt.ext :  extension of file as string
 %                         eg opt.ext='ncs';
-%         
-%         structure opt with fields (for Neuralynx data only):
-%             opt.ts   :  pair of timestamps for limiting data load to time range 
-%                         eg opt.ts=[1.36e6 2.34e6];
+%                                  eg opt.ts=[1.36e6 2.34e6];
 %
 %             opt.filetype: string with file type indicator
+%
+%              optional fields (for Neuralynx data only):
+%             opt.ts   :  pair of timestamps for limiting data load to time range 
 %                          eg opt.filetype='ncs';
+%
+% alternatively feed in one string array with path and filename     
+%            eg:  opt = D:\data\id01.edf
 %                      
 % outputs: 1) structure with fields
 %             dat.csc  :   continuoulsy sampled channel data (signal)
@@ -34,10 +37,11 @@ function [dat] = sw_load_LFP (opt)
 %     error('   sw_detect_load_LFP  > opt has not field filetype or field is empty!')
 % end
 
-% possibiltiy to give whole file path in dn
+% possibiltiy to give whole file path as opt
 if ischar(opt)
-     dn=opt;opt=[];
-    [dn0,fn0,ext0] = fileparts(dn);
+     dn=opt;
+     opt=[];
+     [dn0,fn0,ext0] = fileparts(dn);
     
     if ~isempty(ext0)
         opt.pat=[dn0 filesep];
@@ -47,7 +51,10 @@ if ischar(opt)
     end
   
 end
-if ~strcmp (opt.pat(end), filesep), opt.pat =[ opt.pat filesep]; end
+
+if ~strcmp (opt.pat(end), filesep)
+    opt.pat =[ opt.pat filesep];
+end
 
 switch opt.ext 
       
@@ -56,8 +63,6 @@ switch opt.ext
         % set always load=0 to process original data, because of multiple
         % channels in one file
         % opt.load=0;
-   
-             
        
         
 %         if isfield (opt, 'edf_ch')
@@ -71,12 +76,11 @@ switch opt.ext
   
             
        if isfield (opt, 'edf_ch') % load  channel selection
-            chno=opt.edf_ch; 
-            EDF = sopen([opt.pat opt.fn opt.ext], 'r');
+             EDF = sopen([opt.pat opt.fn opt.ext], 'r');
             [data, hdr] = sread(EDF, Inf);
             dat.csc = data';   
             % remove annotations 
-            dat.csc(end,:)=[];
+            % dat.csc(end,:)=[];
             
             %strcmp chnlist 
             dat.ch_list    =  cellstr(EDF.Label);
@@ -84,21 +88,22 @@ switch opt.ext
              
              for i=1:length(opt.edf_ch)
                  if any( strcmp ( opt.edf_ch{i}, dat.ch_list))
-                     k(i) = find (strcmp( opt.edf_ch{i}, dat.ch_list ) )
+                     k(i) = find (strcmp( opt.edf_ch{i}, dat.ch_list ) );
                      
                  end
              end
              dat.csc=dat.csc(k,:);
+             
              dat.fs=hdr.SampleRate;
              dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
-             
+             dat.ch_list = dat.ch_list(k);
             
         else
             %[header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
             
             fprintf('Reading EDF format using BIOSIG...\n');
             
-              EDF = sopen([opt.pat opt.fn opt.ext], 'r');
+             EDF = sopen([opt.pat opt.fn opt.ext], 'r');
              [data, hdr] = sread(EDF, Inf);
              dat.csc = data';    
              
@@ -109,8 +114,8 @@ switch opt.ext
              % data=[]; 
        end
         
-        dat.csc(end,:)=[];
-        dat.ch_list(end)=[];
+        %dat.csc(end,:)=[];
+        %dat.ch_list(end)=[];
         
         dat.fs=hdr.SampleRate;
         dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
@@ -164,8 +169,9 @@ switch opt.ext
         dat.info.recordingstart=datestr(EEG.etc.T0);
         dat.info.accessed=datestr(now);
         
-        %add scoring for each timestamp if present
-        if any  (strcmpi( unique({EEG.event.type}) ,{'Wake'})) || any (strcmpi( unique({EEG.event.type}) ,{'W'}))
+        %add scoring to data to tag events
+        if any  (strcmpi( unique({EEG.event.type}) ,{'N1'})) || any (strcmpi( unique({EEG.event.type}) ,{'N2'})) ...
+                || any (strcmpi( unique({EEG.event.type}) ,{'N3'}))
             
             dat.scoring.stage  = {EEG.event.type};
             dat.scoring.epoch = mean(diff([EEG.event.latency]) /EEG.srate);
@@ -173,9 +179,8 @@ switch opt.ext
             latend=EEG.event(end).latency;
             scorend= (latend- lat0)/EEG.srate ;
             dat.scoring.epochlimits = 0:dat.scoring.epoch:scorend;
-            
-            
-            %% add W epochs as rejected
+                       
+         
             
             
         end
