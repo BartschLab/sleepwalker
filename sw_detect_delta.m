@@ -168,14 +168,23 @@ winchk=round(opt.mingap * dat.fs);  %round(dat.fs*opt.mingap);
 %%fprintf (' detect delta:  mingap = %d\n' , winchk );
 
 
+delta=[];
 
 while i<length(allind)-1 % walk through all detection indices
-   
+    
+    
+    
     if opt.verbose 
-        disp(['checking threshold crossing: ' num2str(i) ]);
+        fprintf ('%s', 'checking threshold crossing: ')
+        fprintf ('%d\n' , i );
+       % fprintf ('%\b');
+
     end
     
-    
+   
+          
+
+        
      %%  check for neighbouring half waves in a window of 0.5 sec ahead
      k0=0;       %kp=[];    
      ii=i;
@@ -201,7 +210,8 @@ while i<length(allind)-1 % walk through all detection indices
                 %kp=sort([kp1; kp0])            
           end        
      end
-     
+    
+  
     %% determine type of detected delta waves
     
     if  ii>i+1 %&& length(kp)>=2 ;     %delta wave episode 
@@ -221,7 +231,7 @@ while i<length(allind)-1 % walk through all detection indices
             tmp(2)=allind(ii);
             i=i+2;
                
-    elseif ii==i;   %half wave
+    elseif ii==i   %half wave
         % disp('prelim  half')
         wavetype=[posneg(i)]; 
         tmp(1)=allind(i);
@@ -229,10 +239,13 @@ while i<length(allind)-1 % walk through all detection indices
         
     else
         disp('uncategorised!')
+        i=i+1; 
     end
 
     
-    
+%     % skip detection if index is in noise
+%     if  ~any(ismember( tmp , [opt.noise.ind] ) )
+        
     %% get start, max/min and end times
     if  (tmp(1)-(win0*3) > 0) && (tmp(1)+(win0*3) < length(dat.env) )
         switch wavetype
@@ -314,23 +327,39 @@ while i<length(allind)-1 % walk through all detection indices
 
                 startthresh=min(episode_thresh);  
                 %episode_posneg
-                switch episode_posneg(1)
-                    case -1
-                        episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh,'maxback'); % start 
-                    case 1
-                        episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh ,'minback'); % start 
-                end
-
-                tmp(3)=episode_start;
                 endthresh=max(episode_thresh);
                 
-                switch episode_posneg(end)
-                    case -1
-                        episode_end=next_peak( dat.env(endthresh:endthresh+win0 ),endthresh ,'maxfwd'); % end 
-                    case 1
-                        episode_end=next_peak( dat.env(endthresh:endthresh+win0 ),endthresh ,'minfwd'); % end 
+                kend = endthresh+win0 ;
+                
+                if kend>length(dat.env)
+                     kend = length(dat.env);
+                end
+                
+                
+                if endthresh+kend<=length(dat.env)-win0
+
+                    switch episode_posneg(1)
+                        case -1
+                            episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh,'maxback'); % start 
+                        case 1
+                            episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh ,'minback'); % start 
+                    end
+                    tmp(3)=episode_start;
+
+
+                    switch episode_posneg(end)
+                        case -1
+                            episode_end=next_peak( dat.env(endthresh:kend ),endthresh ,'maxfwd'); % end 
+                        case 1
+                            episode_end=next_peak( dat.env(endthresh:kend ),endthresh ,'minfwd'); % end 
+                    end
+             
+               
+                else 
+                    episode_end = length(dat.env)-win0;
                 end
                 tmp(6)= episode_end;
+                
                 len=dat.ts(episode_end)-dat.ts(episode_start);
                 %disp([dat.ts(episode_start) dat.ts(episode_end)]);
                 
@@ -433,7 +462,8 @@ while i<length(allind)-1 % walk through all detection indices
         end
         hold off
     end 
-           
+      
+   %end
     
    % check if criteria apply
    % added minlen 13/08/2012, UB
