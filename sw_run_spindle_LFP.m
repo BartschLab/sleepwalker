@@ -20,6 +20,8 @@ function [opt, spin, stats, fh] = sw_run_spindle_LFP(varargin)
 % (c) Ullrich Bartsch, University of Bristol 2015
 % ubartsch(at)gmail.com
 %% --------------------------------------------------------------------------
+sw_disp_info
+
 
 if nargin<1
    eval  ( [ 'help run_spindle_LFP' ]) 
@@ -64,15 +66,18 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'mingap',    0.25;           % min gap to seperate spindles
             'minamp',    25;          % min amplitude for spindle events in uV
             'maxamp',    1000;        % max amplitude for spindle events in uV
-            'detectlim', 1.5;         % detection limit in signal sd
+            'detectlim', 2;           % detection limit in signal sd
             'startendlim', 0.5;       % start/end limit for start/end times in signal sd
             'noiselim',   35;         % exclude all signal with sd >= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
-            'noise',     [];         % empty field for noise struct, optional simple mask for noisy epochs 
-            'lenbin', 0:0.1:3;    % bins for descriptive stats
+            'noise',     [];          % empty field for noise struct, optional simple mask for noisy epochs 
+            'lenbin', 0:0.1:3;        % bins for descriptive stats
             'ampbin', 0:25:500;
-            'freqbin',6:0.25:18;};        
+            'freqbin',6:0.25:18;
+            'satval', [];
+            'exclude', [];
+            };        
 
 
 for i=1:length(opt0)
@@ -129,10 +134,11 @@ dat= sw_filter_lfp (dat, opt);
 %% downsample data
 % saving filtered data to fn_filt_event.mat
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
+
 %% simple noise rejection
 manualnoisecheck=0;
 % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-[opt.noise,dat]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck);
+[opt.noise,dat]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck, opt.noisewin, opt.satval, opt.exclude);
 
 %% filter, rectify and calculate envelope
 % insert custom function here to calc signal envelope
@@ -150,12 +156,13 @@ if opt.plt
 else
     fh=[];
 end
-%% save the final detection structure?
+%% save the final detection structure
 
 
 %save matlab figure if needed:
 %savefig(fh,[opt.fn '.fig'])
 
+%rem temp data?
 %[out] = sw_rem_temporary_data(opt);
 
 end
