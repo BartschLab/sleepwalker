@@ -53,19 +53,26 @@ switch opt.ext
     
     case '.mat'
         
-        data=load ([opt.pat  opt.fn opt.ext]);
+        load([opt.pat  opt.fn opt.ext]);
         
         %change conversion factors field names etc here:
 %         dat.csc=data.values*data.scale*1e6;
 %         dat.cts=data.times;
 %         dat.fs=1/data.interval;
 %         
-        dat.csc=data.csc0';
-        dat.ts=data.cts';
-        dat.fs=data.cFs;
+%         dat.csc=data.csc0';
+%         dat.ts=data.cts';
+%         dat.fs=data.cFs;
         
-        dat.info.fn=[ fn ext];
+        dat.info.fn=[ opt.fn opt.ext];
         dat.info.accessed=datestr(now);
+        
+        if isfield (opt,'ts') && ~isempty(opt.ts)
+            k= dat.ts >= opt.ts(1) & dat.ts <= opt.ts(2);
+            dat.csc=dat.csc(k);
+            dat.ts=dat.ts(k);
+        end
+            
         
    case '.ncs'
        
@@ -121,7 +128,7 @@ switch opt.ext
             chno=opt.edf_ch;
              disp ( ['    sw_load_LFP > EDF channel number set. Loading channel #' num2str(chno) '!'])
         else
-            disp ( '    sw_load_LFP > No edf channel number set. Loading channel #1!')
+            disp (   '    sw_load_LFP > No edf channel number set. Loading channel #1!')
             chno=1;
         end
         %[hd,csc]=edfread([opt.pat opt.fn opt.ext]);
@@ -166,32 +173,55 @@ switch opt.ext
 %
      
         
-    case '.smrx'
-       %cedMLpath = 'C:\CEDS64ML';
-       %addpath( cedMLpath );
-       %setenv('CEDS64ML', 'C:\sleepwalker\CEDS64ML');
+    case '.smr' 
+       
+        
+       %%
+       cedMLpath = 'D:\ulli\matlab\CED\CEDS64ML';
+       addpath( cedMLpath );
+       setenv('CEDS64ML', cedMLpath);
+       %%
 
-       %assuming CED lib is installed and permanetly added to the Matlab path
+      %assuming CED lib is installed and permanetly added to the Matlab path
        cedlibpath = getenv('CEDS64ML');
+       if isempty(cedlibpath)
+           error('   sw> Cannot load CED files, please install CED matlab libraries')
+       end
        addpath(cedlibpath);
        % load ceds64int.dll
        CEDS64LoadLib( cedlibpath );
     
     
-       fhand1 = CEDS64Open( [opt.pat  opt.fn opt.ext] ,1 );
-       maxTimeTicks = CEDS64ChanMaxTime( fhand1, 1 )+1;
-       [ nsamp, fVals, fTime ] = CEDS64ReadWaveF( fhand1, 1, 10000000, 0, maxTimeTicks );
+       fhand = CEDS64Open( [opt.pat  opt.fn opt.ext] ,1 );
+       maxTimeTicks = CEDS64ChanMaxTime( fhand, 1 ) + 1;
+       [ dSecs ] = CEDS64TimeBase( fhand );
+       [ iChans ] = CEDS64MaxChan( fhand );
+       [ iVersion ] = CEDS64Version( fhand );
        
-       srate = 1.0/(CEDS64ChanDiv(fhand1, 1)*CEDS64TimeBase(fhand1));
+       sUnits=[];i64Div=[];
+       for i=1:iChans
+            [~ , sUnits{i,1} ] = CEDS64ChanTitle( fhand ,i);
+            [ i64Div(i,1) ] = CEDS64ChanDiv( fhand, i);
+       end
        
-%       [ ~,  units ] = CEDS64ChanTitle( fhand1, 1 )
-%       [ ~, dScale ] = CEDS64ChanScale( fhand1, 1 )
-%       [ ~,  dOffset ] = CEDS64ChanOffset( fhand1,1  )
-%       rate = CEDS64IdealRate( fhand1,1 );
        
-       [ maxTimeSecs ] = CEDS64TicksToSecs( fhand1, maxTimeTicks );
+       %[ iRead, fVals, i64Time ] = CEDS64ReadWaveF( fhand, iChan, iN, i64From, i64To, maskh )
+       
+       % assumin 32 bit signals        
+       [ nsamp, vals, time ] = CEDS64ReadWaveF( fhand,8, 1e8, 0, maxTimeTicks );
+       %plot(vals)
+       % from the CED manual
+       % SampleRateInHz = 1.0/(CEDS64ChanDiv(fhand, 1)*CEDS64TimeBase(fhand));
+       srate = 1 / (CEDS64ChanDiv(fhand, 8)*CEDS64TimeBase(fhand));
+       
+%       [ ~,  units ] = CEDS64ChanTitle( fhand, 1 )
+        [ ~, dScale ] = CEDS64ChanScale( fhand, 8 );
+%       [ ~,  dOffset ] = CEDS64ChanOffset( fhand,1  )
+%       rate = CEDS64IdealRate( fhand,1 );
+       
+       [ maxTimeSecs ] = CEDS64TicksToSecs( fhand, maxTimeTicks );
         
-       dat.csc = fVals.* 1e4 ;
+       dat.csc = vals.* 1e4 ;
        dat.fs = srate;
        dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
        
