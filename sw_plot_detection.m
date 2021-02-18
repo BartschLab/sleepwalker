@@ -50,11 +50,11 @@ if opt.plt
     h1=subplot(5,2,3:4);
     
     %plot((dat.ts-dat.ts(1)),dat.csc,'k');
-    plot((dat.ts),dat.csc,'k');
+    hs = plot((dat.ts),dat.csc,'k');
 %     set(gca,'XTick',0:100:length(dat.ts));
     hold on
     if ~isempty(opt.noise)
-        plot(dat.ts([opt.noise.ind]),dat.csc([opt.noise.ind]),'.','color', [.7 .7 .7]);
+        hn= plot(dat.ts([opt.noise.ind]),dat.csc([opt.noise.ind]),'.','color', [.7 .7 .7]);
     end
     
     
@@ -65,46 +65,46 @@ if opt.plt
         %          plot( (([ev.tsabsmax])-dat.ts(1)) , dat.csc(kk) ,'.r');
         %Check no duplicates (Julia)
         if length(unique([ev.tsabsmax]))==length([ev.tsabsmax])
-            plot( (([ev.tsabsmax])) , dat.csc(kk) ,'.r');
+            he = plot( (([ev.tsabsmax])) , dat.csc(kk) ,'.r');
         else
-            plot( ((unique([ev.tsabsmax]))) , dat.csc(kk) ,'.r');
+            he = plot( ((unique([ev.tsabsmax]))) , dat.csc(kk) ,'.r');
         end
     else
         kk= ismember(dat.ts,[ev.tspeak]);
         %plot( ([ev.tspeak]-dat.ts(1)) , dat.csc(kk) ,'.r');
-        plot( ([ev.tspeak]) , dat.csc(kk) ,'.r');
+        he = plot( ([ev.tspeak]) , dat.csc(kk) ,'.r');
     end
     
-    %plot csc of events in blue (Julia)
-    if isfield (ev, 'tsstart') && isfield (ev, 'tsstop') && ~strcmp(opt.signaltype,'eeg')
-        if length(unique([ev.tsstart])) == length(unique([ev.tsstop]))
-            strt = find(ismember(dat.ts, unique([ev.tsstart])));
-            stp = find(ismember(dat.ts, unique([ev.tsstop])));
-            
-            for p = 1:length(strt)
-                plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');               
-            end
-        else
-            % temp fix for non-unique start/stop times
-            %[~, ind0] = unique([ev.tsstop]);
-            [~, ind] = unique([ev.tsstop]);
-            %ind = union (ind0,ind1);
-            evstart = [ev.tsstart];
-            evstop = [ev.tsstop];
-              
-            evstart = evstart(ind);
-            evstop = evstop(ind);
-            %ind= find_in_interval([evstart' evstop'], dat.ts);
-            [strt] =find (ismembertol(dat.ts, evstart));
-            [stp] =find (ismembertol(dat.ts, evstop));
-            
-            for p = 1:length(strt)
-                plot((dat.ts(strt(p):stp(p))), dat.csc(strt(p):stp(p)),'b');
-            end
-            
-        end
-    end
-   
+%     %plot csc of events in blue (Julia)
+%     if isfield (ev, 'tsstart') && isfield (ev, 'tsstop') && ~strcmp(opt.signaltype,'eeg')
+%         if length(unique([ev.tsstart])) == length(unique([ev.tsstop]))
+%             strt = find(ismember(dat.ts, unique([ev.tsstart])));
+%             stp = find(ismember(dat.ts, unique([ev.tsstop])));
+%             
+%             for p = 1:length(strt)
+%                 plot((dat.ts(strt(p):stp(p))),dat.csc(strt(p):stp(p)),'b');               
+%             end
+%         else
+%             % temp fix for non-unique start/stop times
+%             %[~, ind0] = unique([ev.tsstop]);
+%             [~, ind] = unique([ev.tsstop]);
+%             %ind = union (ind0,ind1);
+%             evstart = [ev.tsstart];
+%             evstop = [ev.tsstop];
+%               
+%             evstart = evstart(ind);
+%             evstop = evstop(ind);
+%             %ind= find_in_interval([evstart' evstop'], dat.ts);
+%             [strt] =find (ismembertol(dat.ts, evstart));
+%             [stp] =find (ismembertol(dat.ts, evstop));
+%             
+%             for p = 1:length(strt)
+%                 plot((dat.ts(strt(p):stp(p))), dat.csc(strt(p):stp(p)),'b');
+%             end
+%             
+%         end
+%     end
+%    
     
     
   
@@ -114,13 +114,20 @@ if opt.plt
     ylabel('uV')
     box off
     set(h1,'xticklabel',[],'TickDir','out', 'xcolor','w')
-     legend({'# raw signal', 'noise', 'max event amplitude', 'event' },'FontSize',9,...
+    
+    
+    if ~isempty(hn)
+            legend([hs hn he],{'raw signal', 'noise', opt.detect },'FontSize',9,...
             'position',[ 0.1370    0.7612    0.2217    0.0790]) 
+    else
+            legend([hs he],{'raw signal', opt.detect},'FontSize',9,...
+            'position',[ 0.1370    0.7612    0.2217    0.0790]) 
+    end
     
      %%   
     h2=subplot(5,2,5:6); %% event properties over time
      
-    % moving average plot?
+    % moving average plot
     plot((stats.tsbin),zscore(stats.avc),'k'); 
     hold on
     plot((stats.tsbin),zscore(stats.avamp),'b');
@@ -164,7 +171,16 @@ if opt.plt
         case 'ripple'
             axis([-0.025 0.025 -100 100]);
         case 'spindle'
-            axis([-0.5 0.5 -100 100]);
+            
+            ly=min(stats.sta_s)+(min(stats.sta_s)/100*50);
+            hy=max(stats.sta_s)+(max(stats.sta_s)/100*50);
+            %disp (dat.ch_list)
+            if isreal(ly) && isreal(hy)  && ly<0 && hy>0
+                    axis([-0.5 0.5  ly hy]);           
+            else
+                    axis([-0.5 0.5  -opt.maxamp/2 opt.maxamp/2]);
+            end
+            
         case 'delta'
             ly=min(stats.sta_s)+(min(stats.sta_s)/100*50);
             hy=max(stats.sta_s)+(max(stats.sta_s)/100*50);
@@ -179,30 +195,33 @@ if opt.plt
     
      
      subplot(5,2,8)
-     line([ stats.mfreq stats.mfreq],[ 0 max(stats.freq)+5],'color',[1 0 0] ,'linewidth',2)
+ 
      hold on 
      bar(stats.freqbin,stats.freq,'k', 'barwidth',1)
-     hold off
+     line([ stats.mfreq stats.mfreq],[ 0 max(stats.freq)+5],'color',[1 0 0] ,'linewidth',2)
+     hold off  
      axis([ opt.freqbin(1) opt.freqbin(end) 0 max(stats.freq)+5])
      title ('Frequency distribution')
      xlabel('Hz')
 
     
      subplot(5,2,9)
-     line([ stats.mamp stats.mamp],[ 0 max(stats.amp)+5],'color',[1 0 0] ,'linewidth',2)
      hold on 
      bar(stats.ampbin,stats.amp,'k', 'barwidth',1)
      hold off
+     line([ stats.mamp stats.mamp],[ 0 max(stats.amp)+5],'color',[1 0 0] ,'linewidth',2)
+     
      axis([ opt.ampbin(1) opt.ampbin(end) 0 max(stats.amp)+5])
      title ('Amplitude distribution')
      xlabel('uV')
 
 
      subplot(5,2,10)
-     line([ stats.mlen stats.mlen],[ 0 max(stats.len)+5],'color',[1 0 0] ,'linewidth',2)
      hold on 
      bar(stats.lenbin,stats.len,'k','barwidth',1)
      hold off
+     line([ stats.mlen stats.mlen],[ 0 max(stats.len)+5],'color',[1 0 0] ,'linewidth',2)
+     
      axis([  opt.lenbin(1) opt.lenbin(end) 0 max(stats.len)+5])
      title ('Length distribution')
      
@@ -222,6 +241,10 @@ if opt.plt
          
      end
      
+     if  isfield (opt, 'suffix')
+         fnprnt= [ fnprnt '_' opt.suffix ];
+         
+     end
      
      
      %savefig ([fnprnt '.fig'])
