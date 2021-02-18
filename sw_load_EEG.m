@@ -76,6 +76,8 @@ switch opt.ext
   
             
        if isfield (opt, 'edf_ch') % load  channel selection
+           
+            fprintf('Reading EDF format using BIOSIG...\n');
              EDF = sopen([opt.pat opt.fn opt.ext], 'r');
             [data, hdr] = sread(EDF, Inf);
             dat.csc = data';   
