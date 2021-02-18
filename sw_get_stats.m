@@ -14,18 +14,18 @@ stats.type=opt.detect;
 
 stats.lenbin=opt.lenbin;
 stats.len=histc([ev.length],opt.lenbin);
-stats.mlen=mean([ev.length]);
-stats.stdlen=std([ev.length]);
+stats.mlen=nanmean([ev.length]);
+stats.stdlen=nanstd([ev.length]);
 
 stats.freqbin=opt.freqbin;
 stats.freq=histc([ev.freq],opt.freqbin);
-stats.mfreq=mean([ev.freq]);
-stats.stdfreq=std([ev.freq]);
+stats.mfreq=nanmean([ev.freq]);
+stats.stdfreq=nanstd([ev.freq]);
 
 stats.ampbin=opt.ampbin;
 stats.amp=histc([ev.amplitude],opt.ampbin);
-stats.mamp=mean([ev.amplitude]);
-stats.stdamp=std([ev.amplitude]);
+stats.mamp=nanmean([ev.amplitude]);
+stats.stdamp=nanstd([ev.amplitude]);
 
 
 %% event dynamics over time (10 sec bins)
@@ -36,9 +36,9 @@ stats.tsbin=[dat.ts(1):histwin:dat.ts(end)];
 
 for i=1:length(stats.tsbin)
     if stats.c_time(i)>0
-        stats.amp_time(i)=mean([ev([stats.ind_time]==i).amplitude]);
-        stats.len_time(i)=mean([ev([stats.ind_time]==i).length]);
-        stats.freq_time(i)=mean([ev([stats.ind_time]==i).freq]);
+        stats.amp_time(i)=nanmean([ev([stats.ind_time]==i).amplitude]);
+        stats.len_time(i)=nanmean([ev([stats.ind_time]==i).length]);
+        stats.freq_time(i)=nanmean([ev([stats.ind_time]==i).freq]);
     else
         stats.amp_time(i)=0;
         stats.len_time(i)=0;
