@@ -436,7 +436,8 @@ while i<length(start_ind)-1
     
        
        % final manual check on detected events only
-             pause
+       
+        pause
         if opt.verbosePlus %verbosePlus == 1
             str='0';
             
@@ -555,10 +556,9 @@ while i<length(start_ind)-1
 end %while
 
 
-if ~(opt.verbose || opt.verbosePlus)
+if ~(opt.verbose)
     
-    if ~exist('ispin', 'var')
-        ispin=0;
+    if ~exist('var')
         spin=[];
         disp(['   sw > No spindles detected ! Check settings and or data!'])
     else
