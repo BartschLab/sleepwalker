@@ -23,6 +23,7 @@ if isfield (dat,'info')  % widepass
         EEG.trials=[];
         EEG.pnts=size(dat.csc,2);
         EEG.event=[];
+        EEG.nbchan=size(dat.csc,1);
         % switch to pop_eegfiltnew
         [EEG] = pop_eegfiltnew(EEG, 0.25, []) ;
         
