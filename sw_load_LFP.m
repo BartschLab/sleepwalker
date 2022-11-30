@@ -52,7 +52,7 @@ if ~strcmp (opt.pat(end), filesep), opt.pat =[ opt.pat filesep]; end
 switch opt.ext 
     
     case '.mat'
-        
+        % load sleepwalker dat struct from .mat file
         load([opt.pat  opt.fn opt.ext]);
         
         %change conversion factors field names etc here:
@@ -72,6 +72,18 @@ switch opt.ext
             dat.csc=dat.csc(k);
             dat.ts=dat.ts(k);
         end
+        
+        %multichannel?
+        
+        if isfield (opt, 'ch_sel')
+            %selct one channel to process
+            
+        else
+            
+            
+        end
+        
+        
             
         
    case '.ncs'
@@ -85,7 +97,7 @@ switch opt.ext
         dat.info.accessed=datestr(now);
         
         
-    case {'.occ4','.fro4'} %score files    
+    case {'.occ4','.fro4'} %Lilly EEG files    
         
         % load datasets
         [dat.csc, dat.ts,dat.fs, dat.info] = import_SCORE_occ4_fro4_data([opt.pat  opt.fn opt.ext],400);
@@ -163,15 +175,7 @@ switch opt.ext
         end
         
         
-%%     add further custom load functions here, examples:
-%             case 'abf'    
-%                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
-%                 [d,si]=abfload([opt.pat  opt.fn opt.ext]);
-%                 dat.csc=d;
-%                 dat.fs=round(1/si*1e6);
-%                 dat.ts=0:si:(length(d)*si)-1;
-%
-     
+
         
     case '.smr' 
        
@@ -182,7 +186,7 @@ switch opt.ext
        setenv('CEDS64ML', cedMLpath);
        %%
 
-      %assuming CED lib is installed and permanetly added to the Matlab path
+       % assuming CED lib is installed and added to the Matlab path
        cedlibpath = getenv('CEDS64ML');
        if isempty(cedlibpath)
            error('   sw> Cannot load CED files, please install CED matlab libraries')
@@ -232,7 +236,7 @@ switch opt.ext
        CEDS64CloseAll()
        
        
-    case 'plx' % plx data from lilly, dat should have fields with hsno, chno
+    case 'plx' % plx data from lilly, dat should have fields with headstage number (hsno) and channel number (chno)
 
         if isfield(dat,'ts')
             
@@ -241,7 +245,19 @@ switch opt.ext
         else
            [dat.csc, dat.ts,dat.fs] = load_Plx_TBSI_lfp([dat.pat dat.fn dat.ext], dat.ch, dat.hs ,2000);
             dat.info=[];
+            
         end
+        
+%%     add further custom load functions here
+% example:
+%             case 'abf'    
+%                 https://uk.mathworks.com/matlabcentral/fileexchange/6190-abfload  
+%                 [d,si]=abfload([opt.pat  opt.fn opt.ext]);
+%                 dat.csc=d;
+%                 dat.fs=round(1/si*1e6);
+%                 dat.ts=0:si:(length(d)*si)-1;
+%
+     
 
 end
 
