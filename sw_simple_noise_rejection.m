@@ -110,9 +110,9 @@ end
 
 %% add noise based on time points 
 % noise based on preselected time ranges
+
+noisex =zeros (size(dat.csc));
 if exist('exclude')
-    
-   noisex =zeros (size(dat.csc));
    
    for i=1:size(exclude,1) 
        if ~isnan(exclude(i,1))

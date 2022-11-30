@@ -7,7 +7,7 @@ path_file='data/csc_PrL_rest.ncs';
 % global settings
 
 opt.signaltype=      'lfp';         %detect sleep events in lfp;
-
+opt.noisewin =1;
 %% delta detection
 % settings
 optd=[];
@@ -83,41 +83,41 @@ opts.freqbin=6:0.25:18;      % frequency
 
 
 %% ripple detection
-path_file='data/csc_CA1_rest.ncs';
-
-% settings
-optr=[];
-optr=opt;
-
-optr.detect =    'ripple';   % detect ripples
-optroptr.verbose=   0;       % verbose on|off [0|1]; eg: opt.verbose=0;
-optroptr.verbosePlus=   0;   % verbose Plus = manual check on|off [0|1]; eg: opt.verbosePlus=0 #==off;
-optroptr.textoutput=0;       % print text output to command line during automatic detection
-optroptr.startind=   1;      % index of candidate event to start detection at 
-optr.load=      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
-optr.save=      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
-optr.reFs=      1000;        % sampling rate to downsample to;  eg opt.reFs=500;
-optr.filetype=  'ncs';       % data type  eg opt.filetype='ncs';
-optr.filterband=[120 250];   % bandpass filter edges eg opt.filterband=[120 250];
-optr.plt=       1;           % generate summary figure and print pdf [0|1]
-optr.localwin=  0.2;         % window to find beginning and end of event with local threshold
-optr.minlen=    0.025;       % min length of ripple in sec
-optr.maxlen=    0.5;         % max length of ripple in sec
-optr.mingap=    0.1;         % min gap to seperate ripples
-optr.minamp=    50;          % min amplitude for ripple events in uV
-optr.maxamp=    1000;        % max amplitude for ripple events in uV
-optr.detectlim= 3.5;         % detection limit in signal sd
-optr.startendlim= 1;         % start/end limit for start/end times in signal sd
-optr.noiselim=   30;         % exclude signal with zscore(sig^2)>= noiselim  
-optr.smoothenv= [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
-optr.ts=        [];          % limit data to ts range 
-optr.lenbin= 0 : 0.005: 0.5; % bins for descriptive stats: length (=duration)
-optr.ampbin= 0:5:500;        % amplitude
-optr.freqbin= 100:2.5:250;   % frequency     
-
-
-% run 
-[optr, ripple, rstats, rfh] = sw_run_ripple_LFP(path_file,optr);
+% path_file='data/csc_CA1_rest.ncs';
+% 
+% % settings
+% optr=[];
+% optr=opt;
+% 
+% optr.detect =    'ripple';   % detect ripples
+% optroptr.verbose=   0;       % verbose on|off [0|1]; eg: opt.verbose=0;
+% optroptr.verbosePlus=   0;   % verbose Plus = manual check on|off [0|1]; eg: opt.verbosePlus=0 #==off;
+% optroptr.textoutput=0;       % print text output to command line during automatic detection
+% optroptr.startind=   1;      % index of candidate event to start detection at 
+% optr.load=      1;           % load previously filtered/rectified raw data? [0|1]; eg opt.load=1;
+% optr.save=      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
+% optr.reFs=      1000;        % sampling rate to downsample to;  eg opt.reFs=500;
+% optr.filetype=  'ncs';       % data type  eg opt.filetype='ncs';
+% optr.filterband=[120 250];   % bandpass filter edges eg opt.filterband=[120 250];
+% optr.plt=       1;           % generate summary figure and print pdf [0|1]
+% optr.localwin=  0.2;         % window to find beginning and end of event with local threshold
+% optr.minlen=    0.025;       % min length of ripple in sec
+% optr.maxlen=    0.5;         % max length of ripple in sec
+% optr.mingap=    0.1;         % min gap to seperate ripples
+% optr.minamp=    50;          % min amplitude for ripple events in uV
+% optr.maxamp=    1000;        % max amplitude for ripple events in uV
+% optr.detectlim= 3.5;         % detection limit in signal sd
+% optr.startendlim= 1;         % start/end limit for start/end times in signal sd
+% optr.noiselim=   30;         % exclude signal with zscore(sig^2)>= noiselim  
+% optr.smoothenv= [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
+% optr.ts=        [];          % limit data to ts range 
+% optr.lenbin= 0 : 0.005: 0.5; % bins for descriptive stats: length (=duration)
+% optr.ampbin= 0:5:500;        % amplitude
+% optr.freqbin= 100:2.5:250;   % frequency     
+% 
+% 
+% % run 
+% [optr, ripple, rstats, rfh] = sw_run_ripple_LFP(path_file,optr);
 
 
 

@@ -20,7 +20,7 @@ function [opt, spin, stats, fh] = sw_run_spindle_LFP(varargin)
 % (c) Ullrich Bartsch, University of Bristol 2015
 % ubartsch(at)gmail.com
 %% --------------------------------------------------------------------------
-sw_disp_info
+%sw_disp_info
 
 
 if nargin<1
