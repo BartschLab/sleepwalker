@@ -123,8 +123,6 @@ else
 %      mh = waitbar(0,msg0,'name', 'Delta wave detection 0.2 beta');
 end
 
-
-
 %progress bar:
 if ~(opt.verbose || opt.verbosePlus)
    % mh=waitbar(0,['Found ' num2str(max_n) ' threshold crossings! Computing spindle properties now!']);
@@ -132,8 +130,6 @@ if ~(opt.verbose || opt.verbosePlus)
     %waitbar(0,mh,'Press Ctrl-C to interrupt. Set opt.verbose=1 to see individual detctions.' );
     progressbar(0,2)
 end
-
-
 
 j=1;
 i=1;
@@ -172,8 +168,6 @@ delta=[];
 
 while i<length(allind)-1 % walk through all detection indices
     
-    
-    
     if opt.verbose 
         fprintf ('%s', 'checking threshold crossing: ')
         fprintf ('%d\n' , i );
@@ -181,16 +175,13 @@ while i<length(allind)-1 % walk through all detection indices
 
     end
     
-   
           
-
-        
-     %%  check for neighbouring half waves in a window of 0.5 sec ahead
-     k0=0;       %kp=[];    
+     %%  check for neighbouring crossings in a window of opt.mingap ahead
+     k0=0;        
      ii=i;
      while ~isempty(k0) 
          %advance window
-          k0=find(allind >allind(ii) & allind <=allind(ii)+winchk,1,'first');
+          k0=find(allind > allind(ii) & allind <= allind(ii)+winchk ,1,'first');
           if ~isempty(k0)
                 if opt.verbose
                     disp('next event closer than mingap!')
@@ -205,9 +196,7 @@ while i<length(allind)-1 % walk through all detection indices
                 end
                 ii=ii+1;
                 warning off all
-                %[p,kp0]=findpeaks(dat.env(allind(i):allind(ii)));
-                %[p,kp1]=findpeaks(-dat.env(allind(i):allind(ii)));
-                %kp=sort([kp1; kp0])            
+                      
           end        
      end
     
@@ -249,6 +238,7 @@ while i<length(allind)-1 % walk through all detection indices
     %% get start, max/min and end times
     if  (tmp(1)-(win0*3) > 0) && (tmp(1)+(win0*3) < length(dat.env) )
         switch wavetype
+            
             case -1  %% negative half-wave
                 tmp(3)=next_peak( dat.env(tmp(1)-win0:tmp(1)),tmp(1),'maxback'); % start 
                 tmp(4)=next_peak( dat.env(tmp(1):tmp(1)+win0),tmp(1),'minfwd');  % min 
@@ -430,7 +420,7 @@ while i<length(allind)-1 % walk through all detection indices
         %disp(['check threshold crossing: ' num2str(i) ]);
         hold on 
         if abs(wavetype)==1 
-            fprintf ('  >  half wave:       ts %g,  amp %g,  f %g  slope %g\n', dat.ts(tmp(3)), amp, 0.5/dt, maxsl);
+         
             %disp([dat.ts(allind(i)) ])
             for k=[ 3 4 6]
                 plot(dat.ts(tmp(k)),dat.env(tmp(k)),[cols(k) 'o']);
@@ -438,8 +428,11 @@ while i<length(allind)-1 % walk through all detection indices
             plot(dat.ts(tmp(3):tmp(6)),dat.env(tmp(3):tmp(6)),'r');
             plot(dat.ts(maxsli),dat.env(maxsli),'gx');
             axis ([dat.ts(tmp(3))-win1/dat.fs dat.ts(tmp(6))+win1/dat.fs -10 20])
+            text(dat.ts(tmp(3)), 15, num2str(i)) ;
+               
+            fprintf ('  >  half wave %g:       ts %g,  amp %g,  f %g  len %g  slope %g\n', wavetype ,dat.ts(tmp(3)), amp, 0.5/dt, len, maxsl);
         elseif abs(wavetype)==2
-            fprintf ('  >  full wave:       ts %g,  amp %g,  f %g  \n', dat.ts(tmp(3)), amp, 0.5/dt);
+          
 
             for k=2:6
                 plot(dat.ts(tmp(k)),dat.env(tmp(k)),[cols(k) 'o']);
@@ -447,10 +440,12 @@ while i<length(allind)-1 % walk through all detection indices
             plot(dat.ts(tmp(3):tmp(6)),dat.env(tmp(3):tmp(6)),'r');
             plot(dat.ts(maxsli),dat.env(maxsli),'gx');
             axis ([dat.ts(tmp(3))-win1/dat.fs dat.ts(tmp(6))+win1/dat.fs -10 20])
+            
+            text(dat.ts(tmp(3)), 15, num2str(i));
+            fprintf ('  >  full wave %g:      ts %g,  amp %g,  f %g  len %g  \n',  wavetype ,dat.ts(tmp(3)), amp, 0.5/dt, len);
+            
         elseif abs(wavetype)==3
-             %disp (['  > ' num2str(j) ' delta episode '  num2str( dat.ts(episode_start))  num2str(i-1), ] )  ;
 
-             fprintf ('  >  delta episode:   ts %g,  amp %g,  f %g  \n', dat.ts(episode_start), amp,0.5/dtm);
              plot(dat.ts(episode_start:episode_end),dat.env(episode_start:episode_end),'r');
              plot(dat.ts(episode_allpeaks),dat.env(episode_allpeaks),'yo');
              plot(dat.ts(indam(1)), dat.env(indam(1)),'>g')
@@ -459,6 +454,9 @@ while i<length(allind)-1 % walk through all detection indices
              plot(dat.ts(episode_mmin),dat.env(episode_mmin),'g+');
 
              axis ([dat.ts(episode_start)-win1/dat.fs dat.ts(episode_end)+win1/dat.fs -10 20])
+              text(dat.ts(tmp(3)), 15, num2str(i)); 
+              
+             fprintf ('  >  delta episode:   ts %g,  amp %g,  f %g  len %g  \n', dat.ts(episode_start), amp,0.5/dtm, len);
         end
         hold off
     end 
@@ -615,7 +613,7 @@ if ~opt.verbose
     
     
     progressbar(1,2)
-    pause(2)
+    pause(1)
     close all hidden
     
 end     

@@ -64,7 +64,8 @@ opt0  =     {'signaltype',    'eeg';        % data type is human EEG
             'maxamp',    500;         % max amplitude for slow wave/delta events in uV
             'detectlim', 3.0;         % detection limit in signal sd
             'startendlim', 1;         % start/end limit for start/end times in signal sd
-            'noiselim',   25;         % exclude all signal with sd >= noiselim  
+            'noiselim',   25;         % exclude all signal with sd >= noiselim 
+            'noisewin', 1;            % window to exclude around noise detection in s 
             'clipping',  [inf];       % raw uV value that indicates clipping ( = max range )
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 
@@ -116,7 +117,7 @@ else
     
 end
 
-%% save results
+%% save results to other directory than source
 if isfield(opt, 'resultsdn')  && isfield(opt, 'id')
     if ~exist(opt.resultsdn)
        mkdir(opt.resultsdn)
@@ -150,10 +151,10 @@ if opt.parallel==0;
 
         %% simple noise rejection
       
-        noisewin = 1;
+        % noisewin = 1;
         % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
         
-        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck, noisewin, opt.clipping);
+        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck,opt.noisewin, opt.clipping);
 
         %% filter & envelope
         [dat0,opt]= sw_get_env(dat0,opt);
@@ -226,7 +227,7 @@ elseif opt.parallel==1
         
         
         if isstruct (delta0{i})
-            %% basic analysis 
+            %% descriptive stats 
             [stats0{i}]=sw_get_stats(dat0,delta0{i},opt0);
 
             if opt.plt
@@ -235,9 +236,7 @@ elseif opt.parallel==1
             else
                 fh=[];
             end
-    %         delta1=struct;
-    %         delta1.(dat.ch_list(i,:)).delta=delta0{i}
-            %pause(10) %waiting for async finishes?
+  
         else
             stats0{i}=struct;
         end
@@ -275,9 +274,8 @@ if length(fnchpdf)>1
     for i=1:length(fnchpdf)
         fnchpdf{i}=[fnchpdf{i} '.pdf'];
     end
-    append_pdfs (fnpdf,fnchpdf);
-    
-    
+    %append_pdfs (fnpdf,fnchpdf);   
+    merge_pdfs (sort(fnchpdf),fnpdf);
 end
 for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
 
