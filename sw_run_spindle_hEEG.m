@@ -50,7 +50,9 @@ opt0  =   {'signaltype',    'eeg';  % data type is human EEG
             'save',      1;           % save filtered/rectified to speed up repeated analysis? [0|1]; eg opt.load=1;
             'reFs',      500;         % sampling rate to downsample to;  eg opt.reFs=100;
             'filetype',  'ncs';       % data type  eg opt.filetype='ncs';
+            'widepass', 0;            % do initial widepass filtering?
             'filterband',[8 16];      % bandpass filter edges eg opt.filterband=[120 250];
+            'clipping', [];           % give voltage values that indicate clipping 
             'plt',       1;           % generate summary figure and print pdf [0|1]
             'pltwin',     1;
             'localwin',  1;           % window to find beginning and end of event with local threshold
@@ -60,8 +62,8 @@ opt0  =   {'signaltype',    'eeg';  % data type is human EEG
             'mingap',    0.25;           % min gap to seperate spindles
             'minamp',    10;          % min amplitude for spindle events in uV
             'maxamp',    250;        % max amplitude for spindle events in uV
-            'detectlim', 1.5;         % detection limit in signal sd
-            'startendlim', 0.5;       % start/end limit for start/end times in signal sd
+            'detectlim', 3.5;         % detection limit in signal sd
+            'startendlim', 1.5;       % start/end limit for start/end times in signal sd
             'noiselim',   35;         % exclude all signal with sd >= noiselim  
             'smoothenv', [0 0];       % apply moving_average to power envelope? yes|no nsamples [0|1 10]
             'ts',        [];          % limit data to ts range 

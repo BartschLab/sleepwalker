@@ -66,6 +66,7 @@ else
     EEG.trials=[];
     EEG.pnts=size(dat.csc,2);
     EEG.event=[];
+    EEG.nbchan = size(dat.csc,1);
     
     [EEG] = pop_eegfiltnew(EEG, opt.filterband(1),opt.filterband(2)) ;
     

@@ -282,7 +282,7 @@ if ~isempty(nstart2)
         %% experimental:
         % set noise epochs to zero in signal 
         %dat.csc(noiseindall)=0;
-        % not good sets off the filters, ICA , & subtract noise component? ?
+        % not good sets off the filters, SSA & subtract noise components?
         
 %%        
 %         for j=1:length(nstarti)

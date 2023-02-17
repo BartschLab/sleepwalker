@@ -172,7 +172,8 @@ switch opt.ext
         dat.info.accessed=datestr(now);
         
         %add scoring to data to tag events
-        if any  (strcmpi( unique({EEG.event.type}) ,{'N1'})) || any (strcmpi( unique({EEG.event.type}) ,{'N2'})) ...
+        if  isfield (EEG.event,'type')
+        if  any(strcmpi( unique({EEG.event.type}) ,{'N1'})) || any (strcmpi( unique({EEG.event.type}) ,{'N2'})) ...
                 || any (strcmpi( unique({EEG.event.type}) ,{'N3'}))
             
             dat.scoring.stage  = {EEG.event.type};
@@ -185,6 +186,7 @@ switch opt.ext
          
             
             
+        end
         end
         
         

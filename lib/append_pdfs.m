@@ -34,9 +34,7 @@
 
 function append_pdfs(varargin)
 % Are we appending or creating a new file
-%append = exist(varargin{1}, 'file') == 2;
-
-
+%append = exist(varargin{1}, 'file') == 2; %always yes
 % %if append
 %     output = [tempname '.pdf'];
 %     inputs = varargin{2:end};
@@ -50,7 +48,6 @@ function append_pdfs(varargin)
 cmdfile = [tempname '.txt'];
 fh = fopen(cmdfile, 'w');
 fprintf(fh, '-q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress -sOutputFile="%s" -f', output);
-
 fprintf(fh, ' "%s"', inputs{:} );
 fclose(fh);
 
