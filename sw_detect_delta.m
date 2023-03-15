@@ -319,33 +319,35 @@ while i<length(allind)-1 % walk through all detection indices
                 %episode_posneg
                 endthresh=max(episode_thresh);
                 
-                kend = endthresh+win0 ;
+               % get start lower threshold crossing
+                switch episode_posneg(1)
+                    case -1
+                        episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh,'maxback'); % start 
+                    case 1
+                        episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh ,'minback'); % start 
+                end
+                tmp(3)=episode_start;
+
                 
+                %get end lower threshold crossing
+                % check total lower threshold window is extendign beyond
+                % data end
+                kend = endthresh+win0;
                 if kend>length(dat.env)
                      kend = length(dat.env);
                 end
                 
                 
-                if endthresh+kend<=length(dat.env)-win0
-
-                    switch episode_posneg(1)
-                        case -1
-                            episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh,'maxback'); % start 
-                        case 1
-                            episode_start=next_peak( dat.env(startthresh-win0:startthresh ),startthresh ,'minback'); % start 
-                    end
-                    tmp(3)=episode_start;
-
-
+                if kend <= length(dat.env)-win0
                     switch episode_posneg(end)
                         case -1
                             episode_end=next_peak( dat.env(endthresh:kend ),endthresh ,'maxfwd'); % end 
                         case 1
                             episode_end=next_peak( dat.env(endthresh:kend ),endthresh ,'minfwd'); % end 
                     end
-             
-               
-                else 
+                    
+                else
+                   
                     episode_end = length(dat.env)-win0;
                 end
                 tmp(6)= episode_end;
