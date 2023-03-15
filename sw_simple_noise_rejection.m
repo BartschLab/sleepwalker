@@ -90,7 +90,8 @@ elseif nargin==6
         nswin=varargin{4}*dat.fs;
         satval = varargin{5}; 
         exclude= varargin{6}; 
-        fprintf('   sw > using custom value: threshold= %g, noise window= %g,  manual review=  %d , saturated value = %g \n, pre-excluded data', nthreshold, manreview, nswin, satval) 
+        fprintf('   sw > using custom value: threshold= %g, noise window= %g,  manual review=  %d , saturated value = %g' , ...
+                    nthreshold, nswin, manreview, satval ) 
    
 
 else
@@ -156,8 +157,8 @@ nstarti=[];
 [pks,locs,w] = findpeaks(double(noise2));
 
 for i=1:length(pks)
-    nstarti(i) = locs(i);
-    nstopi(i)= nstarti(i) + w(i);
+    nstarti(i) = locs(i) - w(i);
+    nstopi(i)= locs(i) + w(i);
 end
    
 % check in plot
@@ -178,14 +179,14 @@ if ~isempty(nstarti)
         if tmp1<1
             tmp1=1;
         end
-        nstart2(i)=tmp1;
+        nstart2(i)=round(tmp1);
 
         tmp2=nstopi(i);
         tmp2=tmp2+nswin;
         if tmp2>length(dat.csc)
             tmp2=length(dat.csc);
         end
-        nstop2(i)=tmp2;
+        nstop2(i)=round(tmp2);
     end
 %% remove short epochs of noise?
     % dns=diff(nstart2);
@@ -244,11 +245,11 @@ if ~isempty(nstart2)
         nstop2= nstop2(uind);
         
         for j=1:length(nstart2)
-            noise(j).ind=nstart2(j):nstop2(j);
-            noise(j).startind=nstart2(j);
+            noise(j).ind=nstart2(j) :  nstop2(j);
+            noise(j).startind=nstart2(j) ;
             noise(j).stopind=nstop2(j);
-            noise(j).ts_start=dat.ts(nstart2(j));
-            noise(j).ts_stop=dat.ts(nstop2(j));   
+            noise(j).ts_start=dat.ts( nstart2(j) );
+            noise(j).ts_stop=dat.ts( nstop2(j) );   
         end
         
         j=1;
