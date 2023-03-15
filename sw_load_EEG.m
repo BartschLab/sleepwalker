@@ -168,7 +168,7 @@ switch opt.ext
         
         
         dat.info.fn=[  opt.fn opt.ext];
-        dat.info.recordingstart=datestr(EEG.etc.T0);
+%        dat.info.recordingstart=datestr(EEG.etc.T0);
         dat.info.accessed=datestr(now);
         
         %add scoring to data to tag events
