@@ -1,4 +1,4 @@
-function [opt, spin, stats, fh] = sw_run_spindle_LFP(varargin)
+function [opt, spindle, stats, fh] = sw_run_spindle_LFP(varargin)
 % [spindle] = sw_run_spindle_LFP(dat, opt)
 % top level function to perform ripple detection 
 % inputs: 
@@ -145,22 +145,25 @@ manualnoisecheck=0;
 [dat,opt]= sw_get_env(dat,opt);% added as dat.env to dat structure
 
 %% run detection
-[spin]=sw_detect_spindle(dat,opt);
+[spindle]=sw_detect_spindle(dat,opt);
 
 %% basic analysis 
-[stats]=sw_get_stats(dat,spin,opt);
+[stats]=sw_get_stats(dat,spindle,opt);
 
 if opt.plt
 %% mk summary figure
-    [fh]= sw_plot_detection(dat,spin, stats,opt);
+    [fh]= sw_plot_detection(dat,spindle, stats,opt);
 else
     fh=[];
 end
 %% save the final detection structure
+svfn=[opt.pat opt.fn '_' opt.detect '_results.mat'];
+save(svfn , 'spindle','opt','stats')
+fprintf ('   > saved  %s \n\n' , svfn )
 
 
-%save matlab figure if needed:
-%savefig(fh,[opt.fn '.fig'])
+%save matlab figure?
+%savefig(fh,[svfn(1:end-4) '.fig'])
 
 %rem temp data?
 %[out] = sw_rem_temporary_data(opt);
