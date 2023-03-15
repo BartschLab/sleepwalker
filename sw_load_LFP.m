@@ -53,7 +53,9 @@ switch opt.ext
     
     case '.mat'
         % load sleepwalker dat struct from .mat file
-        load([opt.pat  opt.fn opt.ext]);
+        % pre-prepared data in 
+        %format dat.csc(1,:) (mV), dat.ts(1,:) (s)
+         load([opt.pat  opt.fn opt.ext],'dat');
         
         %change conversion factors field names etc here:
 %         dat.csc=data.values*data.scale*1e6;
@@ -76,7 +78,7 @@ switch opt.ext
         %multichannel?
         
         if isfield (opt, 'ch_sel')
-            %selct one channel to process
+            %select one channel to process?
             
         else
             
