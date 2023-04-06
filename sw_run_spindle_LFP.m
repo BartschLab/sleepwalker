@@ -59,7 +59,7 @@ opt0  =     {'detect',   'spindle';   % detect spindles
             'filterband',[8 16];      % bandpass filter edges eg opt.filterband=[120 250];
             'plt',       1;           % generate summary figure and print pdf [0|1]
             'pltwin',     1;
-            'localwin',  1;        % window to find beginning and end of event with local threshold
+            'localwin',  1;           % window to find beginning and end of event with local threshold
             'startind',  1;
             'minlen',    0.25;        % min length of spindle in sec
             'maxlen',    3;           % max length of spindle in sec
@@ -128,6 +128,9 @@ elseif isstruct(dat)
 
 end
 
+
+
+
 %% start with wideband filter on raw data
 dat= sw_filter_lfp (dat, opt);
 
@@ -156,10 +159,25 @@ if opt.plt
 else
     fh=[];
 end
+
+
 %% save the final detection structure
-svfn=[opt.pat opt.fn '_' opt.detect '_results.mat'];
-save(svfn , 'spindle','opt','stats')
-fprintf ('   > saved  %s \n\n' , svfn )
+ext = '.mat';
+if isfield (opt,'suffix') && ~isempty(opt.suffix)
+   suf = opt.suffix;
+else
+   suf ='';
+end
+
+if isfield (dat,'ch_list') && ~isempty(dat.ch_list)
+    svfn=[opt.pat opt.fn '_' dat.ch_list{1} '_' opt.detect '_results' ];
+else  
+    svfn=[opt.pat opt.fn '_' opt.detect '_results' ];
+end
+
+ %save results
+save([svfn suf ext] , 'spindle','opt','stats')
+fprintf ('   > saved  %s \n\n' , [ svfn suf ext])
 
 
 %save matlab figure?

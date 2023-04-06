@@ -141,9 +141,11 @@ switch opt.ext
         if isfield (opt, 'edf_ch')
             chno=opt.edf_ch;
              disp ( ['    sw_load_LFP > EDF channel number set. Loading channel #' num2str(chno) '!'])
+             opt.suffix = ['_ch' num2str (chno)];
         else
             disp (   '    sw_load_LFP > No edf channel number set. Loading channel #1!')
             chno=1;
+            opt.suffix = ['_ch1'];
         end
         %[hd,csc]=edfread([opt.pat opt.fn opt.ext]);
         [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);

@@ -136,11 +136,28 @@ else
     fh=[];
 end
 
-%save results
-svfn=[opt.pat opt.fn '_' opt.detect '_results.mat'];
-save(svfn , 'delta','opt','stats')
-fprintf ('   > saved  %s \n\n' , svfn )
-
-
+ext = '.mat';
+if isfield (opt,'suffix') && ~isempty(opt.suffix)
+  suf = opt.suffix;
+else
+  suf ='';
 end
+
+
+if isfield (dat,'ch_list') && ~isempty(dat.ch_list)
+    svfn=[opt.pat opt.fn '_' dat.ch_list{1} '_' opt.detect '_results' ];
+else
+    svfn=[opt.pat opt.fn '_' opt.detect '_results' ];
+end
+
+%save
+save([svfn suf ext] , 'delta','opt','stats')
+fprintf ('   > saved  %s \n\n' , [ svfn suf ext])
+
+
+%save matlab figure?
+%savefig(fh,[svfn(1:end-4) '.fig'])
+
+%rem temp data?
+%[out] = sw_rem_temporary_data(opt);
 
