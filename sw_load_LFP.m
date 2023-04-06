@@ -151,11 +151,16 @@ switch opt.ext
         [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
         
         %-------------------------------------------
-        %data specific amplitude conversion factor!!
-        %conv=20000;
-        
-        %conv=1; 
-        %dat.csc=dat.csc./conv*1e6;
+        %data specific amplitude scaling factor!!
+        %e.g. scale =1e3;  
+
+         if isfield (opt, 'signal_scaling')
+            scale = opt.signal_scaling;  
+         else
+            scale=1; 
+         end
+        disp ( ['    sw_load_LFP > EDF signal scaling = ' num2str(scale) '!'])
+        dat.csc=dat.csc.*scale;
         %-------------------------------------------
         
        
