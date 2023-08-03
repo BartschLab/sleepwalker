@@ -15,7 +15,7 @@ function [opt,spindle,stats] = sw_run_spindle_hEEG(varargin)
 
 %% check inputs
 
-
+close all hidden;
 
 if nargin<1
    eval  ( [ 'help run_spindle_hEEG' ]) 
@@ -157,11 +157,18 @@ if opt.parallel==0
 
 
         %% simple noise rejection
-        manualnoisecheck=0;
-        noisewin=1;
+%         manualnoisecheck=0;
+%         noisewin=1;
+%           dat=varargin{1}; % data structure
+%         nthreshold=varargin{2}; % threshold provided
+%         manreview=varargin{3}; 
+%         nswin=varargin{4}*dat.fs;
+%         satval = varargin{5}; 
+%         exclude= varargin{6}; 
         % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-        [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, manualnoisecheck, noisewin, opt.clipping);
-
+        % [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, opt.manualnoisecheck, opt.noisewin, opt.clipping,opt.exclude);
+       
+        [opt.noise,dat0]=sw_noise_rejection(dat0, opt);
         %% filter & envelope
         [dat0,opt]= sw_get_env(dat0,opt);
 
@@ -219,9 +226,17 @@ elseif opt.parallel==1
         delta0=cell(1);
 
         %% simple noise rejection
-        manualnoisecheck=0;
+        %manualnoisecheck=0;
         % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-        [opt0.noise,dat0]=sw_simple_noise_rejection(dat0,opt0.noiselim, manualnoisecheck);
+%         dat=varargin{1}; % data structure
+%         nthreshold=varargin{2}; % threshold provided
+%         manreview=varargin{3}; 
+%         nswin=varargin{4}*dat.fs;
+%         satval = varargin{5}; 
+%         exclude= varargin{6}; 
+        %[opt0.noise,dat0]=sw_simple_noise_rejection(dat0, opt0.noiselim, opt0.manualnoisecheck, opt.nswin, opt.satval, opt.ecxclude);
+        [opt0.noise,dat0]=sw_noise_rejection(dat0, opt0);
+
 
         %% filter & envelope
         [dat0,opt0]= sw_get_env(dat0,opt0);
@@ -290,7 +305,7 @@ if length(fnchpdf)>1
     for i=1:length(fnchpdf)
         fnchpdf{i}=[fnchpdf{i} '.pdf'];
     end
-    append_pdfs (fnpdf,fnchpdf);
+    merge_pdfs (sort(fnchpdf),fnpdf);
     
     
 end

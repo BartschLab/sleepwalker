@@ -125,7 +125,7 @@ switch opt.ext
         dat.info.accessed=datestr(now);
         
         
-    case '.edf'  %% mouse edf files 
+    case '.edf'  %% rodent edf files 
         % set always load=0 to process original data, because of multiple
         % channels in one file
         opt.load=0;
@@ -138,17 +138,34 @@ switch opt.ext
         %[...] = edfread(...,'targetSignals',targetSignals)
         
         
-        if isfield (opt, 'edf_ch')
-            chno=opt.edf_ch;
+        if isfield (opt, 'edf_chno')
+             chno=opt.edf_chno;
              disp ( ['    sw_load_LFP > EDF channel number set. Loading channel #' num2str(chno) '!'])
-             opt.suffix = ['_ch' num2str (chno)];
+             if isfield (opt, 'edf_chlab')
+                  opt.suffix = ['_' opt.edf_chlab];
+             else
+                 opt.suffix = ['_ch' num2str(chno)];
+             end
+
+             [header, dat.csc] = sw_edfread([opt.pat opt.fn opt.ext],'TargetSIgnals',chno);
+
+
+%         elseif isfield (opt, 'edf_chlab')
+%              chlab=opt.edf_chlab;
+%              disp ( ['    sw_load_LFP > EDF channel number set. Loading channel ' chlab '!'])
+%              opt.suffix = [chlab];
+% 
+% 
+%              [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'SelectedSignals',chlab);
+
         else
             disp (   '    sw_load_LFP > No edf channel number set. Loading channel #1!')
             chno=1;
             opt.suffix = ['_ch1'];
+            [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
         end
         %[hd,csc]=edfread([opt.pat opt.fn opt.ext]);
-        [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
+        
         
         %-------------------------------------------
         %data specific amplitude scaling factor!!

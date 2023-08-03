@@ -91,9 +91,9 @@ end
 %opt.verbose=1;
 if (opt.verbose || opt.verbosePlus)
     
-    figure(1)
-    clf
-    set(gcf,'color','w','position',[ 15       252         560         706])
+    fh = figure;
+    %clf
+    set(fh,'color','w','position',[ 15       252         560         706])
     plot(dat.ts,dat.rz,'k')
     set(gca,'xgrid','on', 'xtick',[round(dat.ts(1)):round(dat.ts(end))])
     hold on
@@ -398,7 +398,7 @@ while i<length(start_ind)-1
         
         
         if (opt.verbose || opt.verbosePlus) %&& (spin_len > opt.minlen) %will not show you very short ones
-            set(0,'CurrentFigure',1)
+            set(0,'CurrentFigure',fh)
             hold on
             
             text(dat.ts(start_ind(i-1)), 44, ['#' num2str(i-1)] );
@@ -523,7 +523,7 @@ while i<length(start_ind)-1
         
     else % no detect
         if opt.verbose
-            set(0,'CurrentFigure',1)
+            set(0,'CurrentFigure',fh)
             hold on
             
             set(gca,'xlim',[dat.ts(tmp(1))-opt.pltwin  dat.ts(tmp(2))+opt.pltwin])

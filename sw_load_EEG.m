@@ -76,9 +76,11 @@ switch opt.ext
   
             
        if isfield (opt, 'edf_ch') % load  channel selection
-           
+            % using biosig toolbox
+            % check for biosig toolbox on path
+
             fprintf('Reading EDF format using BIOSIG...\n');
-             EDF = sopen([opt.pat opt.fn opt.ext], 'r');
+            EDF = sopen([opt.pat opt.fn opt.ext], 'r');
             [data, hdr] = sread(EDF, Inf);
             dat.csc = data';   
             % remove annotations 
@@ -101,9 +103,8 @@ switch opt.ext
              dat.ch_list = dat.ch_list(k);
             
         else
-            %[header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
-            
-            fprintf('Reading EDF format using BIOSIG...\n');
+                        
+             fprintf('Reading EDF format using BIOSIG...\n');
             
              EDF = sopen([opt.pat opt.fn opt.ext], 'r');
              [data, hdr] = sread(EDF, Inf);

@@ -112,14 +112,14 @@ end
 %% add noise based on time points 
 % noise based on preselected time ranges
 
-noisex =zeros (size(dat.csc));
+noisex =zeros(size(dat.csc));
+
 if exist('exclude')
    
    for i=1:size(exclude,1) 
        if ~isnan(exclude(i,1))
          tmpx = dat.ts>=exclude(i,1) & dat.ts<=exclude(i,2);
-       
-          noisex = noisex | tmpx; 
+         noisex (tmpx) = true; 
        end
    end
     
@@ -139,7 +139,8 @@ zcsc=zscore((dat.csc).^2);
 noise1 = (zcsc>nthreshold);
 
 noise2 = noise0 | noise1 | noisex;
-
+noise2(1) =0;
+noise2(end) =0;
 
 %% get start and stop indices for noise periods
 

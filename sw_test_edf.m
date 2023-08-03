@@ -36,25 +36,28 @@ optd.plt=1;
 optd.reFs=100;
 
 
-[optd, delta, d_stats] = sw_run_delta_hEEG(fname,optd);
+%[optd, delta, d_stats] = sw_run_delta_hEEG(fname,optd);
 
 
 
 
 %% test spindle detection
-% opts=opt;
-% opts.load=1;
-% opts.detect='spindle';
-% opts.verbose=0; %If set to 1 to check spindle detection visually
-% 
-% %opts.detectlim = 3; %This is the detection limit (standard deviations of the whole signal) - lower to detect smaller amplitude waves
-% opts.filterband = [8 16];
-% opts.noiselim=20;
-% opts.save=1;
-% opts.plt=1;
-% opts.reFs=100;
-% opts.minamp=    15;          % min amplitude for spindle events in uV
-% 
-% 
-% % run the detection
-% [opts, spindle, s_stats] = sw_run_spindle_hEEG(fname, opts);
+opts=opt;
+opts.load=1;
+opts.detect='spindle';
+opts.verbose=0; %If set to 1 to check spindle detection visually
+
+%opts.detectlim = 3; %This is the detection limit (standard deviations of the whole signal) - lower to detect smaller amplitude waves
+opts.filterband = [8 16];
+opts.widepass=0;
+opts.detectlim= 3.5;
+opts.startendlim=1.5;
+opts.noiselim=20;
+opts.save=1;
+opts.plt=1;
+opts.reFs=100;
+opts.minamp=    15;          % min amplitude for spindle events in uV
+
+
+% run the detection
+[opts, spindle, s_stats] = sw_run_spindle_hEEG(fname, opts);

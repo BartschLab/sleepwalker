@@ -15,7 +15,7 @@ end
 
 %% if plotting is enabled in options
 if opt.plt
-    fh=figure(1);
+    fh=figure;
     clf;
     set(fh,'name', [opt.detect  ' detection , summary of results'],'color','w','PaperPositionMode','auto', 'position',[100 100 600 800])
     subplot(5,2, 1:2)

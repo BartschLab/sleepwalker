@@ -7,7 +7,7 @@ xs= findobj(gco,'type','axes');
 set (gca,'linewidth', 2,'FontSize', 12,'FontName', 'Arial','box','off')
 
 txt=findall(gca,'type','text');
-set (txt,'FontSize',16,'FontName', 'Arial');
+set (txt,'FontSize',18,'FontName', 'Arial');
 set(gca,'TickDir','out'); 
 
 set(groot,{'DefaultAxesXColor','DefaultAxesYColor','DefaultAxesZColor'},{'k','k','k'})
