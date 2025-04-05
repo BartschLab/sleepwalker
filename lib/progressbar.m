@@ -251,7 +251,7 @@ thiscolor = rand(1,3);
 while sum(thiscolor) > colorlim
     thiscolor = rand(1,3);
 end
-set(progpatch,'FaceColor',[1 1 1 ]);
+set(progpatch,'FaceColor',[1 1 1 ],'EdgeColor','none' );
 
 
 % ------------------------------------------------------------------------------
