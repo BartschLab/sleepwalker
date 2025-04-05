@@ -256,21 +256,27 @@ fprintf ('    sw >  saved  %s \n\n' , svfn )
 % end
 % for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
 
+ if opt.parallel, pause(5), end
 
 % create summary figures, now as multipage tif
-if length(fnchres)>1
+fnres0 = dir([svdn '\*' opt.detect '.tif']);
+if length(fnres0)>1
     fntif=[svdn opt.fn '_' opt.detect  '_all_results.tif'];
-    for i=1:length(fnchres)
-        fnchres_del{i} = ([fnchres{i} '.tif']);
-        imres=imread([fnchres{i} '.tif']);
+    for i=1:length(fnres0)
+        fnchres_del{i} = ([fnres0(i).folder filesep fnres0(i).name]);
+        imres=imread([fnchres_del{i} ]);
         if i==1
             imwrite(imres,fntif)
         else
             imwrite(imres,fntif,'WriteMode','append')
         end
     end
+    %append_pdfs (fnpdf,fnchpdf);   
+   
 end
-for i=1:length(fnchres); delete(fnchres_del{i}) ; end
+for i=1:length(fnchres_del); delete(fnchres_del{i}) ; end
+
+
 
 
 % merge noise results

@@ -137,7 +137,7 @@ switch opt.ext
         % open EEG lab .set files
         
         % start eeglab 
-        eeglab;
+        %eeglab;
         
         EEG = pop_loadset( [opt.fn opt.ext], opt.pat);
         
