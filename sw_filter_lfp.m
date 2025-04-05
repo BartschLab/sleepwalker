@@ -29,11 +29,11 @@ if isfield (dat,'info')  % widepass
         
         %dat.csc= eegfilt(dat.csc,dat.fs,0.25);
         %temp add to eeg struct
-  
+        if isfield(opt,'detect')
         switch  opt.detect
             case 'delta'  
                   %dat.csc= eegfilt(dat.csc,dat.fs,0,10);
-                  [EEG] = pop_eegfiltnew(EEG, [], 10) ;
+                  [EEG] = pop_eegfiltnew(EEG, [], 35) ;
                  
             case 'spindle'        
                    %dat.csc= eegfilt(dat.csc,dat.fs,0,35);
@@ -42,6 +42,9 @@ if isfield (dat,'info')  % widepass
                 
                    %dat.csc= eegfilt(dat.csc,dat.fs,0,400);
                     [EEG] = pop_eegfiltnew(EEG, [], 400) ;
+
+            
+        end
         end
         dat.csc= EEG.data;
         clear EEG    

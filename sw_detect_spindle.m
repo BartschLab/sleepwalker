@@ -73,16 +73,16 @@ end
 
 
 % ignore events within noise epochs:
-if ~isempty(opt.noise)
-    %isnoise=find((dat.env>opt.noiselim)); 
-    noiseind=[opt.noise.ind];
+if ~isempty(dat.noise)
+    %isnoise=find((dat.env>dat.noiselim)); 
+    noiseind=[dat.noise.ind];
     
     hasnoise1=ismember(start_ind,noiseind);
     hasnoise2=ismember(stop_ind,noiseind);
     
     start_ind(hasnoise1&hasnoise2)=[]; stop_ind(hasnoise1&hasnoise2)=[];
     %disp('    sleepwalker')   
-    disp(['   sw > removed ' num2str(length(find(hasnoise1&hasnoise2))) ' spindles within noisy epeochs!'])  
+    disp(['   sw > ignoring ' num2str(length(find(hasnoise1&hasnoise2))) ' spindles within noisy epochs!'])  
     disp(' ')
 end
 
@@ -274,7 +274,7 @@ while i<length(start_ind)-1
             && (spin_len < opt.maxlen) ... % && (spin_freq > 6)...
             && (spin_amp > opt.minamp)... % 
             &&  (nabove/totlen) >= 0.5...
-            &&  ~any(ismember(tmp(1):tmp(2),[opt.noise.ind])) 
+            &&  ~any(ismember(tmp(1):tmp(2),[dat.noise.ind])) 
          
         % apply local threshold for start & stop times changed from nsamples to time window  % make into function?
         % we look for a local threshold within the local time window
@@ -327,7 +327,7 @@ while i<length(start_ind)-1
             tmp_start=[spin.tsstart] ;
             tmp_stop=[spin.tsstop] ;
 
-            disp('   sw > spindle overlap: merging start and stop times')
+            %disp('   sw > spindle overlap: merging start and stop times')
             tmp(1)=find(dat.ts>=tmp_start(end),1,'first');
 
 
@@ -339,7 +339,7 @@ while i<length(start_ind)-1
 
 
 
-        %% get final event properties!!
+        %% get final event properties
         % all local maxima & minima
         istart=tmp2(1);
         istop=tmp2(2);
@@ -383,8 +383,10 @@ while i<length(start_ind)-1
         spin(ispin).freq=1/mean(diff(dat.ts(indallmax)));
         
         if isfield(dat,'scoring')
-             k= knnsearch(dat.scoring.epochlimits', spin(ispin).tsabsmax - (dat.scoring.epoch/2) );
-             spin(ispin).stage = dat.scoring.stage{k};
+%              k= knnsearch(dat.scoring.epochlimits', spin(ispin).tsabsmax - (dat.scoring.epoch/2) );
+%              spin(ispin).stage = dat.scoring.stage{k};
+                
+             spin(ispin).stage = char(dat.scoring.cont(indabsmax));
         end   
         
         if opt.textoutput

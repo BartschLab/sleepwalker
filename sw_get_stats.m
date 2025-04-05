@@ -74,17 +74,19 @@ switch opt.detect
     case 'spindle'
          twin=[-0.5 0.5];
     case 'delta'
-        twin=[-0.5 0.5];
+        twin=[-1 1];
 end
 
 [stats.sta_s,stats.sta_t,stats.sta_E] = sta(alltsabs(ind(1:n)) ,dat.f, dat.ts,'n',[],[],twin,1);
 
 %Find total time of data (- noisy bits) *Added by Julia 30.11.16
 noiseLength=0;
-for k=1:length(opt.noise)
-    noiseLength=noiseLength+length(opt.noise(k).ind);
+if isfield(dat, 'noise')
+    for k=1:length(dat.noise)
+        noiseLength=noiseLength+length(dat.noise(k).ind);
+    end
+    stats.CleanEEGMins = num2str((length(dat.ts)-noiseLength)/dat.fs/60);
 end
-stats.TimeinMins = num2str((length(dat.ts)-noiseLength)/dat.fs/60);
 
 %Save stats
 %save ([opt.pat opt.fn '_' opt.detect '_stats.mat'], 'ev' , 'opt', 'stats');

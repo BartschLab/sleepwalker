@@ -1,4 +1,4 @@
-function [fh,fnprnt]= sw_plot_detection(dat,ev, stats,opt)
+function [fh,fnprnt,cdata]= sw_plot_detection(dat,ev, stats,opt)
 % funtion to plot a summary of detection results and save as pdf
 
 %%
@@ -9,16 +9,17 @@ end
 % Get the length of noise epochs and discard it when computing the total duration
 % and the frequency of spindles per seconds
 noiseLength=0;
-for k=1:length(opt.noise)
-    noiseLength=noiseLength+length(opt.noise(k).ind);
+for k=1:length(dat.noise)
+    noiseLength=noiseLength+length(dat.noise(k).ind);
 end
 
 %% if plotting is enabled in options
 if opt.plt
     fh=figure;
     clf;
-    set(fh,'name', [opt.detect  ' detection , summary of results'],'color','w','PaperPositionMode','auto', 'position',[100 100 600 800])
-    subplot(5,2, 1:2)
+    set(fh,'name', [opt.detect  ' detection , summary of results'],'color','w','PaperPositionMode','auto',...
+           'position',[100 100 600 800],'renderer','opengl')
+    subplot(6,2, 1:2)
     plot([0 1],[0 1],'w.');
     set(gca, 'box', 'off', 'xcolor', 'w' , 'ycolor' ,'w','xlim',[0 1],'ylim',[-300 300])%,...
       %'xtick',[],'ytick',[],'outerposition',proppos);
@@ -29,10 +30,10 @@ if opt.plt
     %'delta'
     text(xpos,1.4,  opt.detect , 'fontsize',14,'FontName',fontnm,'interpreter','none', 'units','normalized')
     % file name
-    if isfield(dat,'info');
+    if isfield(dat,'info')
         text(xpos,1.2, [ opt.fn opt.ext ], 'fontsize',10,'FontName',fontnm, 'interpreter','none', 'units','normalized')
     end
-    if isfield(dat,'ch_list');
+    if isfield(dat,'ch_list')
         text(xpos2,1.2, [ ' channel: ' dat.ch_list{1} ], 'fontsize',10,'FontName',fontnm, 'interpreter','none', 'units','normalized')
     end
     
@@ -47,20 +48,40 @@ if opt.plt
     % text(xpos,0.8, ['      ' fstr.day ' at ' fstr.time ], 'fontsize',14,'FontName',fntstr)
      
     %%
-    h1=subplot(5,2,3:4);
+
+    %% add hypnogram
+
+    if isfield (dat,'scoring')
+        
+        h0 =  subplot(6,2,3:4);
+        stairs (dat.ts,dat.scoring.cont,'k');
+        %formatfig
+        axis tight
+        set(h0,'position',[0.13    0.75    0.64    0.1],'box','off')
+
+
+        h1 =  subplot(6,2,5:6);
+          
+           set(h1,'xticklabel',[],'TickDir','out', 'xcolor','w','position',[0.13    0.58    0.64    0.1])
+
+    else
+ 
+         h1=subplot(6,2:3,3:4);
+
+    end
+   
     
     %plot((dat.ts-dat.ts(1)),dat.csc,'k');
     hs = plot((dat.ts),dat.csc,'k');
 %     set(gca,'XTick',0:100:length(dat.ts));
     hold on
-    if ~isempty(opt.noise)
-        hn= plot(dat.ts([opt.noise.ind]),dat.csc([opt.noise.ind]),'.','color', [.7 .7 .7]);
+
+    if isfield(dat,'noise') && ~isempty(dat.noise)
+        hn= plot(dat.ts([dat.noise.ind]),dat.csc([dat.noise.ind]),'.','color', [.7 .7 .7]);
     end
     
     
-    
- 
-    if isfield (ev,'tsabsmax')
+    if isfield (ev,'tsabsmax') %spindles & ripples
         kk= find(ismember(dat.ts,[ev.tsabsmax]));
         %          plot( (([ev.tsabsmax])-dat.ts(1)) , dat.csc(kk) ,'.r');
         %Check no duplicates (Julia)
@@ -70,7 +91,7 @@ if opt.plt
             he = plot( ((unique([ev.tsabsmax]))) , dat.csc(kk) ,'.r');
         end
     else
-        kk= ismember(dat.ts,[ev.tspeak]);
+        kk= ismember(dat.ts,[ev.tspeak]); % delta events
         %plot( ([ev.tspeak]-dat.ts(1)) , dat.csc(kk) ,'.r');
         he = plot( ([ev.tspeak]) , dat.csc(kk) ,'.r');
     end
@@ -106,26 +127,24 @@ if opt.plt
 %     end
 %    
     
-    
-  
+     
     %line(([[ev.tsabsmax]' [ev.tsabsmax]']'-dat.ts(1))./60, repmat([0 1000],length([ev.tsabsmax]),1)' ,'color','r');
     hold off
     axis tight
     ylabel('uV')
     box off
-    set(h1,'xticklabel',[],'TickDir','out', 'xcolor','w')
     
     
     if ~isempty(hn)
-            legend([hs hn he],{'raw signal', 'noise', opt.detect },'FontSize',9,...
-            'position',[ 0.1370    0.7612    0.2217    0.0790]) 
+            legend([hs hn he],{'raw signal', 'noise', opt.detect },'FontSize',7,...
+            'position',[ 0.8000    0.6063    0.1800    0.08]) 
     else
-            legend([hs he],{'raw signal', opt.detect},'FontSize',9,...
-            'position',[ 0.1370    0.7612    0.2217    0.0790]) 
+            legend([hs he],{'raw signal', opt.detect},'FontSize',7,...
+            'position',[0.8    0.58    0.18    0.08]) 
     end
     
      %%   
-    h2=subplot(5,2,5:6); %% event properties over time
+    h2=subplot(6,2,7:8); %% event properties over time
      
     % moving average plot
     plot((stats.tsbin),zscore(stats.avc),'k'); 
@@ -153,18 +172,25 @@ if opt.plt
 %     axis tight
 %     box off
     
-    legend({'# events', 'Amplitude','Lengths','Frequency'},'FontSize',9,...
-            'position',[  0.759  0.761        0.171     0.079])  
+    
     xlabel('Time (s)')
     ylabel('z-score')
     set(h2,'TickDir','out');
-    set(h2, 'position',[0.13    0.49  0.775  0.124], 'ylim',[-1 6]);
-    linkaxes([h1 h2],'x')
+    if isfield(dat,'scoring')
+       set(h2, 'position',[0.13    0.43    0.64    0.1], 'ylim',[-1 6]);
+       linkaxes([h0 h1 h2],'x')
+    else
+        set(h2, 'position',[0.13    0.49  0.775  0.124], 'ylim',[-1 6]);
+        linkaxes([h1 h2],'x')
+    end
     
+
+    legend({'# events', 'Amplitude','Lengths','Frequency'},'FontSize',7,...
+            'position',[   0.8000    0.4463    0.1800    0.0800])  
    
   
     %% wave triggered average
-    subplot(5,2,7)
+    subplot(6,2,9)
     plot(stats.sta_t,stats.sta_s,'r')
     title('Wave triggered average')
     switch opt.detect
@@ -186,15 +212,15 @@ if opt.plt
             hy=max(stats.sta_s)+(max(stats.sta_s)/100*50);
             %disp (dat.ch_list)
             if isreal(ly) && isreal(hy)  && ly<0 && hy>0
-                    axis([-0.5 0.5  ly hy]);           
+                    axis([-1 1  ly hy]);           
             else
-                    axis([-0.5 0.5  -opt.maxamp/2 opt.maxamp/2]);
+                    axis([-1 1  -opt.maxamp/2 opt.maxamp/2]);
             end
     end
     box off
     
      
-     subplot(5,2,8)
+     subplot(6,2,10)
  
      hold on 
      bar(stats.freqbin,stats.freq,'k', 'barwidth',1)
@@ -205,7 +231,7 @@ if opt.plt
      xlabel('Hz')
 
     
-     subplot(5,2,9)
+     subplot(6,2,11)
      hold on 
      bar(stats.ampbin,stats.amp,'k', 'barwidth',1)
      hold off
@@ -216,7 +242,7 @@ if opt.plt
      xlabel('uV')
 
 
-     subplot(5,2,10)
+     subplot(6,2,12)
      hold on 
      bar(stats.lenbin,stats.len,'k','barwidth',1)
      hold off
@@ -250,9 +276,11 @@ if opt.plt
      %savefig ([fnprnt '.fig'])
      
      % save to pdf file for later pdf combination 
-     print ([fnprnt '.pdf'],'-dpdf')
+     cdata = print('-RGBImage');
+     imwrite(cdata, [fnprnt '.tif'], 'Resolution',1200);
+     %print ([fnprnt '.pdf'],'-dpdf', '-image' , '-r300')
      
-     disp(['   sw > created '  fnprnt '.pdf'])
+     disp(['   sw > created '  fnprnt '.tif'])
      
     
 else

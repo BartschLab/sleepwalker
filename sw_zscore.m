@@ -1,7 +1,7 @@
 function [z,mu,sigma] = sw_zscore(x,dim,noise,sigma)
 %   ZSCORE Standardized z score.
 %   altered to accept external SD for rectified csc/EEG,
-%   altered to calculated mean and std from trace with noise mask 
+%   altered to calculate mean and std from trace with noise mask 
 %   UB  10/11/2014
 
 
@@ -55,12 +55,12 @@ else
     mask= false(size(x));   
 end
 
-% Compute X's mean and sd, and standardize it
+% Compute X's mean and sd ignoring nosiy samples and standardize it
 if nargin <4    
    sigma = std(x(~mask),0,dim);
 end
 
-mu = mean(x(~mask),dim);%use external std instead
+mu = mean(x(~mask),dim); %use external std instead
 
 
 sigma0 = sigma;

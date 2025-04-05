@@ -139,7 +139,7 @@ end
 
 
 %% downsample data
-[dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
+[dat]=sw_dsample_lfp(dat,opt.reFs);
 
 %datall=dat;
 
@@ -165,10 +165,10 @@ if opt.parallel==0
 %         nswin=varargin{4}*dat.fs;
 %         satval = varargin{5}; 
 %         exclude= varargin{6}; 
-        % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-        % [opt.noise,dat0]=sw_simple_noise_rejection(dat0,opt.noiselim, opt.manualnoisecheck, opt.noisewin, opt.clipping,opt.exclude);
+        % [dat.noise]=sw_simple_noise_rejection(dat,dat.noiselim, 0);
+        % [dat.noise,dat0]=sw_simple_noise_rejection(dat0,dat.noiselim, opt.manualnoisecheck, dat.noisewin, opt.clipping,opt.exclude);
        
-        [opt.noise,dat0]=sw_noise_rejection(dat0, opt);
+        [dat0]=sw_noise_rejection(dat0, opt);
         %% filter & envelope
         [dat0,opt]= sw_get_env(dat0,opt);
 
@@ -181,9 +181,7 @@ if opt.parallel==0
 
         if opt.plt
         %% mk summary figure
-            [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt);
-        else
-            fh=[];
+            [~, fnchres{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt);
         end
 
     %     if i==1
@@ -215,33 +213,16 @@ elseif opt.parallel==1
     spindle0=cell(length(dat.ch_list),1);
     
     parfor i=1:length(dat.ch_list)
-
-
         %Build single dat struct to run (parallel) detection:
         dat0=dat;
         dat0.csc=dat.csc(i,:); 
         dat0.ch_list=dat.ch_list(i,:);
-
         opt0=opt;
-        delta0=cell(1);
-
+    
         %% simple noise rejection
-        %manualnoisecheck=0;
-        % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
-%         dat=varargin{1}; % data structure
-%         nthreshold=varargin{2}; % threshold provided
-%         manreview=varargin{3}; 
-%         nswin=varargin{4}*dat.fs;
-%         satval = varargin{5}; 
-%         exclude= varargin{6}; 
-        %[opt0.noise,dat0]=sw_simple_noise_rejection(dat0, opt0.noiselim, opt0.manualnoisecheck, opt.nswin, opt.satval, opt.ecxclude);
-        [opt0.noise,dat0]=sw_noise_rejection(dat0, opt0);
-
-
+        [dat0]=sw_noise_rejection(dat0, opt0);
         %% filter & envelope
         [dat0,opt0]= sw_get_env(dat0,opt0);
-
-
         %% run detections
         try 
             [spindle0{i}]=sw_detect_spindle(dat0,opt0);
@@ -251,15 +232,13 @@ elseif opt.parallel==1
             %disp (me)
         end
         
-        
-        
         if isstruct (spindle0{i})
             %% basic analysis 
             [stats0{i}]=sw_get_stats(dat0,spindle0{i},opt0);
 
             if opt0.plt
             %% mk summary figure
-                [fh, fnchpdf{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
+                [fh, fnchres{i}]= sw_plot_detection(dat0,spindle0{i},stats0{i},opt0);
             else
                 fh=[];
             end
@@ -278,38 +257,76 @@ elseif opt.parallel==1
 
 end 
 
-
-
-%% collect results into structure for easier readability
-
 for i=1:length(spindle0)
     spindle.(matlab.lang.makeValidName ( dat.ch_list{i}) )=spindle0{i} ;
     stats.(matlab.lang.makeValidName ( dat.ch_list{i}) ) =stats0{i};
 end
 
+%% collect results into structure, save summary, noise images
 
-
-
+% save results mat file
 if  isfield(opt, 'id')      
     svfn=[svdn opt.id '_'  opt.detect  '_results.mat'];
+    svfnn=[svdn opt.id '_noisedetect.pdf'];
 else
-    svfn=[svdn opt.fn '_'  opt.detect  '_results.mat'];
+    svfn=[svdn opt.fn '_'  opt.detect  '_results.mat']
+    svfnn=[svdn opt.fn  '_noisedetect.pdf'];
 end
-
-save(svfn , opt.detect ,'opt','stats')
+save(svfn , opt.detect,'opt','stats')
 fprintf ('    sw >  saved  %s \n\n' , svfn )
 
-% create final pdf with all results!
-if length(fnchpdf)>1
-    fnpdf=[svdn opt.fn '_' opt.detect  '_all_results.pdf'];
-    for i=1:length(fnchpdf)
-        fnchpdf{i}=[fnchpdf{i} '.pdf'];
+% % create final pdf with all results!
+% if length(fnchpdf)>1
+%     fnpdf=[svdn opt.fn '_' opt.detect  '_all_results.pdf'];
+%     for i=1:length(fnchpdf)
+%         fnchpdf{i}=[fnchpdf{i} '.pdf'];
+%     end
+%     %append_pdfs (fnpdf,fnchpdf);   
+%     if opt.parallel, pause(10), end;
+%     
+% end
+% for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
+
+
+% create summary figures, now as multipage tif
+if length(fnchres)>1
+    fntif=[svdn opt.fn '_' opt.detect  '_all_results.tif'];
+    for i=1:length(fnchres)
+        fnchres_del{i} = ([fnchres{i} '.tif']);
+        imres=imread([fnchres{i} '.tif']);
+        if i==1
+            imwrite(imres,fntif)
+        else
+            imwrite(imres,fntif,'WriteMode','append')
+        end
     end
-    merge_pdfs (sort(fnchpdf),fnpdf);
-    
-    
+    %append_pdfs (fnpdf,fnchpdf);   
+   
 end
-for i=1:length(fnchpdf); delete(fnchpdf{i}) ; end
+for i=1:length(fnchres); delete(fnchres_del{i}) ; end
+
+
+% merge noise results
+fns0 = dir([svdn '\*noisedetect.tif']);
+fntifn=[svdn opt.fn '_all_noise.tif'];
+if ~isempty(fns0)
+    for j=1:length(fns0) 
+         
+        dnfn{j}  = [fns0(j).folder filesep fns0(j).name ];
+        imnoi=imread(dnfn{j});
+        if j==1
+            imwrite(imnoi,fntifn )
+        else
+            imwrite(imnoi, fntifn ,'WriteMode','append')
+        end
+    end
+  
+    for i=1:length(dnfn)
+        delete(dnfn{i}) 
+    end
+end
+
+
 
 
 

@@ -88,19 +88,17 @@ switch opt.ext
             
             %strcmp chnlist 
             dat.ch_list    =  cellstr(EDF.Label);
-           
-             
-             for i=1:length(opt.edf_ch)
+                       
+            for i=1:length(opt.edf_ch)
                  if any( strcmp ( opt.edf_ch{i}, dat.ch_list))
-                     k(i) = find (strcmp( opt.edf_ch{i}, dat.ch_list ) );
-                     
+                     k(i) = find (strcmp( opt.edf_ch{i}, dat.ch_list ) );                     
                  end
-             end
-             dat.csc=dat.csc(k,:);
-             
-             dat.fs=hdr.SampleRate;
-             dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
-             dat.ch_list = dat.ch_list(k);
+            end
+            dat.csc=dat.csc(k,:);
+            
+            dat.fs=hdr.SampleRate;
+            dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
+            dat.ch_list = dat.ch_list(k);
             
         else
                         
@@ -141,14 +139,20 @@ switch opt.ext
         % start eeglab 
         eeglab;
         
-         EEG = pop_loadset( [opt.fn opt.ext], opt.pat);
+        EEG = pop_loadset( [opt.fn opt.ext], opt.pat);
         
-         if isfield (opt, 'edf_ch')
-             
+        if isfield (opt, 'edf_ch')
              EEG = pop_select(EEG, 'channel', opt.edf_ch);
-%
-         end
+        end
+
+        if isfield (EEG.etc, 'clean_channel_mask')                         
+             dat.noisech = ~(EEG.etc.clean_channel_mask);
+        end
         
+        if isfield (EEG.etc, 'clean_sample_mask')                         
+             dat.noise0 = ~(EEG.etc.clean_sample_mask);
+        end
+
         % id the data epoched? 
         if ~isempty(EEG.epoch)
             
@@ -166,32 +170,82 @@ switch opt.ext
         
         % get ch list 
         dat.ch_list={EEG.chanlocs.labels}';
+        dat.ch_list= erase(dat.ch_list,{':','+'});
         
         
         dat.info.fn=[  opt.fn opt.ext];
-%        dat.info.recordingstart=datestr(EEG.etc.T0);
+        if isfield(EEG.etc,'T0')
+            dat.info.recordingstart=datestr(EEG.etc.T0);
+        end
         dat.info.accessed=datestr(now);
         
         %add scoring to data to tag events
         if  isfield (EEG.event,'type')
         if  any(strcmpi( unique({EEG.event.type}) ,{'N1'})) || any (strcmpi( unique({EEG.event.type}) ,{'N2'})) ...
                 || any (strcmpi( unique({EEG.event.type}) ,{'N3'}))
+
+
+            evs =  {EEG.event.type};
+            disp (['  > sw_load_EEG: Using these events to add scoring: make sure these are only scoring events: ' ]);
+            disp(  unique(evs) )
             
-            dat.scoring.stage  = {EEG.event.type};
+            %kev = strcmp (evs , 'W') |   strcmp (evs , 'R') |   strcmp (evs , 'N1') |   strcmp (evs , 'N2') |   strcmp (evs , 'N3')  
+
+
+            dat.scoring.stage  = evs;
             dat.scoring.epoch = mean(diff([EEG.event.latency]) /EEG.srate);
             lat0=EEG.event(1).latency;
             latend=EEG.event(end).latency;
             scorend= (latend- lat0)/EEG.srate ;
             dat.scoring.epochlimits = 0:dat.scoring.epoch:scorend;
-                       
-         
-            
+            dat.scoring.cont = string( ones(size(dat.csc(1,:))) ); 
+
+            %making a scoring tag for each sample, make it simpler later on
+            scep=categorical;
+            for i=1:length(dat.scoring.stage)
+                scep(:,i) = repmat( categorical(dat.scoring.stage(i)),   1, EEG.pnts);
+            end
+            dat.scoring.cont = reshape (scep,  size(EEG.data,3)*size(EEG.data,2) , 1);
+            stage_labels = categories(dat.scoring.cont);
+            deforder = fliplr({'A','MT','W','R','N1','N2','N3'}); 
+            ns=1;
+            for s=1:length(deforder)
+                k = contains(stage_labels, deforder{s});
+                if (any(k))
+                re_sl{ns} =  (stage_labels{k});
+                ns=ns+1;
+                end
+            end
+            dat.scoring.cont = categorical( dat.scoring.cont ,re_sl,Ordinal=true); 
+
+         end
+        end
+
+        if isfield (EEG','sw') && isfield (EEG.sw,'rejected_epochs_hjorth')
+
+            dat.noise.rejep = EEG.sw.rejected_epochs_hjorth;
+            for i=1:length(dat.scoring.stage)
+                rejep(:,i) = repmat( EEG.sw.rejected_epochs_hjorth(i),   1, EEG.pnts);
+            end
+
+            dat.noise.noisex0 = reshape (rejep,  size(EEG.data,3)*size(EEG.data,2) , 1);
             
         end
-        end
-        
-        
-        
+
+%         sort channel
+%         if isfield(opt,'elelctrode')
+%             datsort = dat;
+%             for i =1:length(opt.electrode)
+%                 k = contains(dat.ch_lables, opt.electrode{i})
+%                 datsort.csc(i,:) = 
+% 
+% 
+%             end
+% 
+% 
+%         end
+
+
         
 %%     add further custom load functions here, examples:
 %             case 'abf'    
@@ -202,7 +256,6 @@ switch opt.ext
 %                 dat.ts=0:si:(length(d)*si)-1;
 %
      
-        
    
 end
 

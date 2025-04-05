@@ -80,13 +80,13 @@ else
     dat.fz=[];
     for i=1:size(dat.f,1)
         
-        [dat.fz(i,:), dat.fzmean(i), dat.fzstd(i)] =sw_zscore(dat.f(i,:),2,[opt.noise.ind]);
+        [dat.fz(i,:), dat.fzmean(i), dat.fzstd(i)] =sw_zscore(dat.f(i,:),2,[dat.noise.ind]);
     end
      
     %% only for fast oscillations
     if opt.filterband(1)> 5 
        %  rectify
-       [dat]=sw_rectify_csc(dat,0,[opt.noise.ind],[]);
+       [dat]=sw_rectify_csc(dat,0,[dat.noise.ind],[]);
       
         %spline fit peaks of zscored rectified signal: dat.rz
         [mx,ind] = findpeaks(dat.rz); 

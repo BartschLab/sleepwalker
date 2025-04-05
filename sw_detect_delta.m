@@ -95,7 +95,7 @@ if opt.verbose
     kc=ismember(dat.csc ,opt.clipping);
     plot(dat.ts(kc),dat.z(kc)+10,'.', 'color',[.9 .5 .5]);
     
-    kind=[opt.noise.ind];
+    kind=[dat.noise.ind];
     plot(dat.ts(kind),dat.z(kind)+10,'.', 'color',[.3 .3 .3]);
     
     %plot(dat.ts,dat.fz+20,'color',[.7 .7 .7]);
@@ -233,7 +233,7 @@ while i<length(allind)-1 % walk through all detection indices
 
     
 %     % skip detection if index is in noise
-%     if  ~any(ismember( tmp , [opt.noise.ind] ) )
+%     if  ~any(ismember( tmp , [dat.noise.ind] ) )
         
     %% get start, max/min and end times
     if  (tmp(1)-(win0*3) > 0) && (tmp(1)+(win0*3) < length(dat.env) )
@@ -470,7 +470,7 @@ while i<length(allind)-1 % walk through all detection indices
    
     test_props= [ (amp>=opt.minamp) (amp<=opt.maxamp) ...
                   (len>=opt.minlen) (len<=opt.maxlen) ( tmp(1)-win0>0 )...
-                  ~any( ismember( tmp , [opt.noise.ind])) ];
+                  ~any( ismember( tmp , [dat.noise.ind])) ];
                   
     if all(test_props)
         
@@ -575,7 +575,7 @@ while i<length(allind)-1 % walk through all detection indices
             
             %(amp>=opt.minamp) (amp<opt.maxamp) ...
             % (len>=opt.minlen) (len<=opt.maxlen) ( tmp(1)-win0>0 )...
-            %      ~any( ismember( tmp , [opt.noise.ind]))
+            %      ~any( ismember( tmp , [dat.noise.ind]))
             
             fprintf(  '   sw > criteria not fulfilled! \n' ); 
             fprintf(  '        > >=minamp  <=maxmap \n');

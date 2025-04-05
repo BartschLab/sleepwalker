@@ -148,6 +148,7 @@ switch opt.ext
              end
 
              [header, dat.csc] = sw_edfread([opt.pat opt.fn opt.ext],'TargetSIgnals',chno);
+              dat.fs=header.frequency(chno);
 
 
 %         elseif isfield (opt, 'edf_chlab')
@@ -162,7 +163,8 @@ switch opt.ext
             disp (   '    sw_load_LFP > No edf channel number set. Loading channel #1!')
             chno=1;
             opt.suffix = ['_ch1'];
-            [header, dat.csc] = edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
+            [header, dat.csc] = sw_edfread([opt.pat opt.fn opt.ext],'targetSignals',chno);
+             dat.fs=header.frequency(1);
         end
         %[hd,csc]=edfread([opt.pat opt.fn opt.ext]);
         
@@ -185,12 +187,13 @@ switch opt.ext
         st= strrep (header.starttime, '.',':');
         ts0=datenum ([sd ' ' st], 'dd/mm/yy HH:MM:SS'); 
         
-        dat.fs=header.samples;
+       
         dat.ts = linspace(0, length(dat.csc)./[dat.fs],length(dat.csc));
         
         dat.info.fn=[  opt.fn opt.ext];
         dat.info.recordingstart=datestr(ts0);
         dat.info.accessed=datestr(now);
+        dat.info.header = header;
         
        
         if isfield(opt,'ts') && ~isempty(opt.ts)
@@ -262,7 +265,7 @@ switch opt.ext
        CEDS64CloseAll()
        
        
-    case 'plx' % plx data from lilly, dat should have fields with headstage number (hsno) and channel number (chno)
+    case 'plx' % plexon system data , dat should have fields with headstage number (hsno) and channel number (chno)
 
         if isfield(dat,'ts')
             

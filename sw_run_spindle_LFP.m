@@ -1,6 +1,6 @@
 function [opt, spindle, stats, fh] = sw_run_spindle_LFP(varargin)
 % [spindle] = sw_run_spindle_LFP(dat, opt)
-% top level function to perform ripple detection 
+% top level function to perform event detection 
 % inputs: 
 %        dat  - data input which can be either
 %               a) string with path/file.dat or
@@ -128,29 +128,34 @@ elseif isstruct(dat)
 
 end
 
+[dat,opt] = sw_load_scoring (dat, opt); 
 
+%% pre-processing
 
-
-%% start with wideband filter on raw data
+% wideband filter on raw data
 dat= sw_filter_lfp (dat, opt);
 
-%% downsample data
+% downsample data
 % saving filtered data to fn_filt_event.mat
 [dat.csc,dat.ts,dat.fs]=sw_dsample_lfp(dat,opt.reFs);
 
-%% simple noise rejection
+% simple noise rejection
 manualnoisecheck=0;
 % [opt.noise]=sw_simple_noise_rejection(dat,opt.noiselim, 0);
 [opt.noise,dat]=sw_simple_noise_rejection(dat,opt.noiselim, manualnoisecheck, opt.noisewin, opt.satval, opt.exclude);
 
-%% filter, rectify and calculate envelope
+
+
+%% run detection
+
+% filter, rectify and calculate envelope
 % insert custom function here to calc signal envelope
 [dat,opt]= sw_get_env(dat,opt);% added as dat.env to dat structure
 
-%% run detection
+
 [spindle]=sw_detect_spindle(dat,opt);
 
-%% basic analysis 
+%% basic post-analysis 
 [stats]=sw_get_stats(dat,spindle,opt);
 
 if opt.plt
@@ -161,7 +166,7 @@ else
 end
 
 
-%% save the final detection structure
+%% save the final detection results structure
 ext = '.mat';
 if isfield (opt,'suffix') && ~isempty(opt.suffix)
    suf = opt.suffix;
